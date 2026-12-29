@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>청주공장 배차</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0057b8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="청주공장 배차">
+<link rel="preconnect" href="https://script.google.com">
+<style>
+/* 손가락으로 내려도 앱이 처음부터 다시 열리지 않게 함 */
+html,body{overscroll-behavior:none;overflow:hidden}
+html,body{margin:0;height:100%;background:#fff;color:#16202b;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+iframe{position:fixed;top:0;top:env(safe-area-inset-top);right:0;bottom:0;left:0;width:100%;height:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:#fff}
+/* 여는 화면: 앱이 준비될 때까지 달리는 차 */
+#splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,32px);padding:24px 0;overflow:hidden;background:linear-gradient(#8fd3ff,#d8f1ff 55%,#f3fbff);color:#0b2f5c;text-align:center;transition:opacity .35s}
+#splash.off{opacity:0;pointer-events:none}
+#splash .scene{width:100%;max-width:760px;height:auto;display:block;overflow:visible}
+#splash .big{font-size:clamp(28px,8.5vw,60px);font-weight:900;line-height:1.25;letter-spacing:-.5px;white-space:nowrap}
+#splash .sub{font-size:clamp(18px,5vw,30px);font-weight:700;line-height:1.4;color:#0057b8;white-space:nowrap}
+#splash .org{font-size:clamp(14px,3.6vw,18px);font-weight:500;opacity:.85;margin-top:clamp(4px,1vh,12px)}
+#splash .wh{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+#splash .mvR{animation:spR .4s linear infinite}#splash .mvS{animation:spS 2.4s linear infinite}#splash .wh{animation:spW .6s linear infinite}#splash .body{animation:spB .6s ease-in-out infinite}#splash .wind{animation:spA .8s linear infinite}#splash .wind.w2{animation-delay:-.4s}
+#splash .mvC{animation:spC 14.4s linear infinite}@keyframes spC{to{transform:translateX(-360px)}}
+@keyframes spR{to{transform:translateX(-40px)}}@keyframes spS{to{transform:translateX(-120px)}}@keyframes spW{to{transform:rotate(360deg)}}@keyframes spB{50%{transform:translateY(-2px)}}@keyframes spA{0%{transform:translateX(26px);opacity:0}35%{opacity:.9}100%{transform:translateX(-34px);opacity:0}}}
+@media (max-height:420px){#splash{gap:6px}#splash .scene{max-width:380px}#splash .big{font-size:32px}#splash .sub{font-size:19px}#splash .org{display:none}}
+#spGo{display:none;width:calc(100% - 48px);max-width:380px;min-height:64px;border:0;border-radius:18px;background:#ffd400;color:#16202b;font:inherit;font-weight:800;font-size:21px;cursor:pointer}
+#spMsg{font-size:15px;color:#2f4a68;padding:0 24px;line-height:1.5;min-height:1.5em}
+.dim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;background:rgba(10,20,40,.45);display:none;align-items:flex-end;justify-content:center}
+.dim.on{display:flex}
+.box{background:#fff;width:100%;max-width:520px;max-height:92%;overflow:auto;box-sizing:border-box;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));font-size:16px;line-height:1.55}
+.box h3{margin:0 0 8px;font-size:20px;color:#0b2f66;display:flex;align-items:center;gap:10px}
+.box h3 img{width:44px;height:44px;border-radius:10px}
+.box ol{margin:10px 0 0;padding-left:22px}.box li{margin-bottom:8px}
+.box button{display:block;width:100%;border:0;border-radius:14px;font:inherit;font-weight:700;min-height:54px;margin-top:12px;cursor:pointer;background:#0057b8;color:#fff;font-size:18px}
+#land{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;background:#fff;overflow:auto;display:none;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
+#land.on{display:flex}
+#land .in{margin:auto;width:100%;max-width:420px;text-align:center;font-size:17px;line-height:1.55}
+#land .ic{width:112px;height:112px;border-radius:26px}
+#land h1{margin:14px 0 2px;font-size:28px;color:#0b2f66}
+#land .big{display:block;width:100%;border:0;border-radius:18px;font:inherit;font-weight:800;font-size:26px;min-height:76px;margin-top:24px;cursor:pointer;background:#ffd400;color:#16202b}
+#land .big:active{filter:brightness(.94)}
+#land .how{margin-top:12px;color:#5b6878;font-size:15px}
+#land .skip{display:inline-block;border:0;background:none;font:inherit;font-size:15px;color:#5b6878;text-decoration:underline;padding:12px;margin-top:20px;cursor:pointer}
+#land .st{display:flex;align-items:center;gap:14px;text-align:left;background:#f3f6fa;border-radius:16px;padding:12px 14px;margin-top:10px}
+#land .st svg{flex:none;width:84px;height:60px}
+#land .st b{color:#0b2f66}
+.box button.sub{background:#eef3f9;color:#16202b;font-size:16px;min-height:48px}
+.gray{color:#5b6878;font-size:14px}
+#note{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:10;background:#16202b;color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;display:none;text-align:center}
+@media (min-width:700px){#fsheet{align-items:center}#fsheet .box{border-radius:20px;max-width:460px;padding:26px 26px 22px}#note{left:50%;right:auto;bottom:32px;transform:translateX(-50%);max-width:460px;width:max-content}}
+</style>
+</head>
+<body>
+<div id="splash"><svg class="scene" aria-hidden="true" viewBox="0 0 360 128" fill="none"><g><g><circle cx="312" cy="6" r="26" fill="#ffd84d" opacity=".35"/><circle cx="312" cy="6" r="17" fill="#ffc91f"/></g><g class="mvC" fill="#fff" opacity=".95"><g transform="translate(-680 12) scale(1)"><circle cx="0" cy="0" r="9"/><circle cx="12" cy="-5" r="12"/><circle cx="26" cy="0" r="9"/><path d="M0 9h26v-9H0z"/></g><g transform="translate(-530 -6) scale(0.75)"><circle cx="0" cy="0" r="9"/><circle cx="12" cy="-5" r="12"/><circle cx="26" cy="0" r="9"/><path d="M0 9h26v-9H0z"/></g><g transform="translate(-320 12) scale(1)"><circle cx="0" cy="0" r="9"/><circle cx="12" cy="-5" r="12"/><circle cx="26" cy="0" r="9"/><path d="M0 9h26v-9H0z"/></g><g transform="translate(-170 -6) scale(0.75)"><circle cx="0" cy="0" r="9"/><circle cx="12" cy="-5" r="12"/><circle cx="26" cy="0" r="9"/><path d="M0 9h26v-9H0z"/></g><g transform="translate(40 12) scale(1)"><circle cx="0" cy="0" r="9"/><circle cx="12" cy="-5" r="12"/><circle cx="26" cy="0" r="9"/><path d="M0 9h26v-9H0z"/></g><g transform="translate(190 -6) scale(0.75)"><circle cx="0" cy="0" r="9"/><circle cx="12" cy="-5" r="12"/><circle cx="26" cy="0" r="9"/><path d="M0 9h26v-9H0z"/></g><g transform="translate(400 12) scale(1)"><circle cx="0" cy="0" r="9"/><circle cx="12" cy="-5" r="12"/><circle cx="26" cy="0" r="9"/><path d="M0 9h26v-9H0z"/></g><g transform="translate(550 -6) scale(0.75)"><circle cx="0" cy="0" r="9"/><circle cx="12" cy="-5" r="12"/><circle cx="26" cy="0" r="9"/><path d="M0 9h26v-9H0z"/></g><g transform="translate(760 12) scale(1)"><circle cx="0" cy="0" r="9"/><circle cx="12" cy="-5" r="12"/><circle cx="26" cy="0" r="9"/><path d="M0 9h26v-9H0z"/></g><g transform="translate(910 -6) scale(0.75)"><circle cx="0" cy="0" r="9"/><circle cx="12" cy="-5" r="12"/><circle cx="26" cy="0" r="9"/><path d="M0 9h26v-9H0z"/></g></g><g class="mvS"><g transform="translate(-600 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(-480 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(-360 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(-240 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(-120 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(0 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(120 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(240 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(360 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(480 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(600 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(720 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(840 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g><g transform="translate(960 0)"><path d="M6 96V58h26v38z" fill="#ffd9a8"/><path d="M36 96V44h22v52z" fill="#a9c8e6"/><path d="M11 65h5v5h-5zM21 65h5v5h-5zM11 76h5v5h-5zM21 76h5v5h-5zM41 52h4v5h-4zM49 52h4v5h-4zM41 63h4v5h-4zM49 63h4v5h-4z" fill="#fff"/><path d="M78.5 80h3v16h-3z" fill="#9a6b43"/><circle cx="80" cy="74" r="11" fill="#58b368"/><path d="M99.7 84h2.6v12h-2.6z" fill="#9a6b43"/><circle cx="101" cy="80" r="8" fill="#7cc77f"/></g></g><path d="M-700 93h1760v5H-700z" fill="#6cc070"/><path d="M-700 97h1760v31H-700z" fill="#6b7785"/><g class="mvR" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M-720 113h22M-680 113h22M-640 113h22M-600 113h22M-560 113h22M-520 113h22M-480 113h22M-440 113h22M-400 113h22M-360 113h22M-320 113h22M-280 113h22M-240 113h22M-200 113h22M-160 113h22M-120 113h22M-80 113h22M-40 113h22M0 113h22M40 113h22M80 113h22M120 113h22M160 113h22M200 113h22M240 113h22M280 113h22M320 113h22M360 113h22M400 113h22M440 113h22M480 113h22M520 113h22M560 113h22M600 113h22M640 113h22M680 113h22M720 113h22M760 113h22M800 113h22M840 113h22M880 113h22M920 113h22M960 113h22M1000 113h22M1040 113h22M1080 113h22"/></g><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path class="wind" d="M82 58h26"/><path class="wind w2" d="M72 70h30"/></g><g class="body"><path d="M122 95V61c0-7 4-11 11-11h60c7 0 11 2 15 6l17 17 21 4c8 2 12 6 12 13v5c0 3-2 5-5 5H127c-3 0-5-2-5-5z" fill="#fff" stroke="#8fa6bd" stroke-width="1.2"/><path d="M122 86h136v4c0 3 0 7-5 9H127c-3 0-5-2-5-5z" fill="#0057b8"/><path d="M132 57h22c1 0 2 1 2 2v14h-26V59c0-1 1-2 2-2zM162 57h30c5 0 8 1 11 4l12 12h-55V59c0-1 1-2 2-2z" fill="#4d9fe0"/><path d="M178 73c0-5 3-7 8-7s8 2 8 7z" fill="#16202b"/><circle cx="187" cy="63" r="4.6" fill="#ffd9b8"/><path d="M182 62c0-4 3-5 5-5 3 0 5 1 5 4z" fill="#16202b"/><path d="M199 66l4 7" stroke="#16202b" stroke-width="2" stroke-linecap="round"/><path d="M213 69h6c2 0 3 1 3 3v3h-9z" fill="#16202b"/><path d="M159 76v18M164 80h9" stroke="#b4c3d4" stroke-width="2" stroke-linecap="round"/><path d="M121 70h6v12h-6z" fill="#ff4b3e"/><path d="M246 79h7c3 1 5 4 5 8h-8c-3 0-4-2-4-4z" fill="#ffb300"/><path d="M250 92h9v5h-9z" fill="#16202b"/></g><circle cx="149" cy="102" r="11.5" fill="#16202b"/><g class="wh"><circle cx="149" cy="102" r="7" fill="#dfe6ee"/><path d="M149 95v14M142 102h14" stroke="#16202b" stroke-width="2.2"/></g><circle cx="229" cy="102" r="11.5" fill="#16202b"/><g class="wh"><circle cx="229" cy="102" r="7" fill="#dfe6ee"/><path d="M229 95v14M222 102h14" stroke="#16202b" stroke-width="2.2"/></g></g></svg><div><div class="big">오늘도 안전운전 하세요</div><div class="sub">당신의 안전이 공장의 힘입니다</div></div><div class="org">하이트진로 청주공장 업무용 차량</div><span id="spMsg"></span><button id="spGo" type="button">배차 앱 바로 열기</button></div>
+<iframe id="app" title="하이트진로 청주공장 업무용 차량 배차 신청" allow="clipboard-write; web-share"></iframe>
+<div id="land"><div class="in" id="lbox"></div></div>
+<div id="fsheet" class="dim" role="dialog" aria-modal="true"><div class="box" id="fbox"></div></div>
+<div id="note" role="status"></div>
+<script>
+/* 청주공장 전용 앱스 스크립트 웹 앱 주소 (…/exec). 배포한 뒤 여기에 넣습니다 */
+var APP_URL='https://script.google.com/macros/s/AKfycbwLIwxN1hAvaW3A5if567GrK6xqobPMtqZIQ4AzjggruCGf5Yu8wI7BcPefOgwyif3W/exec';
+var NAME='청주공장 배차';
+var $=function(i){return document.getElementById(i)};
+var UA=navigator.userAgent;
+var isIos=/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var isAnd=/Android/i.test(UA),isSam=/SamsungBrowser/i.test(UA),isKakao=/KAKAOTALK/i.test(UA);
+var isPC=!isAnd&&!isIos,isEdge=/Edg\//.test(UA),canPrompt='onbeforeinstallprompt' in window;
+/* 안드로이드 설치 파일은 쓰지 않음 */
+var NATIVE=null;
+var standalone=!!(NATIVE||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone);
+var WANT=/[?&]install=1/.test(location.search);
+var fEv=null,appWin=null,appOrigin='';
+var F_ORIGIN=/^https:\/\/([a-z0-9-]+\.googleusercontent\.com|script\.google\.com)$/;
+
+/* ── 앱 화면 불러오기 ── */
+var appOk=false,stuckT=null;
+var spAt=Date.now();
+/* 앱에서 자료까지 다 불러왔다는 신호(ready)가 오면 걷음. 너무 빨리 사라지지 않게 최소 1.5초 */
+function hideSplash(){if(appOk)return;appOk=true;clearTimeout(stuckT);setTimeout(function(){$('splash').classList.add('off')},Math.max(0,1500-(Date.now()-spAt)))}
+function stuck(){
+  if(appOk)return;
+  $('spMsg').textContent='앱을 여는 데 시간이 걸리고 있습니다. 계속 이 화면이면 아래 단추를 눌러 주세요.';
+  $('spGo').style.display='block';
+}
+$('spGo').onclick=function(){location.href=APP_URL};
+var appOn=false;
+function loadApp(){
+  if(appOn)return;appOn=true;spAt=Date.now();
+  if(/^https:\/\/script\.google\.com\/.+\/exec$/.test(APP_URL)){
+    /* 배차 앱이 신호(ping)를 보내야 가림 화면을 걷음. 틀 안에서 막히면 브라우저 오류 화면 대신 바로 여는 단추를 보여 줌 */
+    $('app').addEventListener('load',function(){clearTimeout(stuckT);stuckT=setTimeout(stuck,5000)});stuckT=setTimeout(stuck,15000);
+    $('app').src=APP_URL+'?w=1'+(standalone?'&app=1':'');
+  }else{$('spMsg').textContent='앱 주소가 아직 연결되지 않았습니다. 배차 담당자에게 알려 주세요.'}
+}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+
+function note(t){var n=$('note');n.textContent=t;n.style.display='block';clearTimeout(note.t);note.t=setTimeout(function(){n.style.display='none'},4500)}
+function toApp(m){try{if(appWin)appWin.postMessage(m,appOrigin)}catch(x){}}
+
+/* ── 설치 여부: 저장해 둔 기록이 아니라 브라우저에 그때그때 물어봄 (지우면 단추가 다시 나옴) ──
+   true 설치됨, false 설치 안 됨 또는 알 수 없음, null 확인 중 */
+var inst=standalone?true:null,justInst=false;
+function setInst(v){var was=inst;inst=v;toApp({t:'instState',installed:v});if(v!==was&&landOn)drawLand()}
+function checkInst(){
+  if(standalone)return;
+  var no=function(){setInst(justInst)};
+  if(!navigator.getInstalledRelatedApps){no();return}
+  try{navigator.getInstalledRelatedApps().then(function(l){if(l&&l.length)setInst(true);else no()},no)}catch(x){no()}
+}
+checkInst();
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkInst()});
+
+/* ── 앱 설치 ── */
+function closeSheet(){$('fsheet').classList.remove('on')}
+$('fsheet').addEventListener('click',function(e){if(e.target===$('fsheet'))closeSheet()});
+function doneMsg(){if(isPC)showDonePC();else note('설치했습니다. 앱 목록에서 "'+NAME+'"을 누르세요.')}
+/* PC: 설치하면 시작 메뉴에 생기고, 바탕화면 아이콘은 따로 만들 수 있음 (크롬·엣지 공식 도움말 기준) */
+function showDonePC(){
+  $('fbox').innerHTML='<h3><img src="icon-192.png" alt="">설치했습니다</h3><div><b>시작 메뉴</b>에서 "<b>'+NAME+'</b>"을 찾아 여세요.</div>'+
+    '<div style="margin-top:12px"><b>바탕화면에 아이콘이 없으면</b>'+(isEdge
+      ?'<ol><li>엣지 주소창에 <b>edge://apps</b>를 입력합니다.</li><li>"'+NAME+'"의 <b>[세부 정보]</b>를 누릅니다.</li><li><b>[바탕 화면 바로 가기 만들기]</b>를 누릅니다.</li></ol>'
+      :'<ol><li>크롬 주소창에 <b>chrome://apps</b>를 입력합니다.</li><li>"'+NAME+'"을 마우스 오른쪽 단추로 누르고 <b>[바로가기 만들기]</b>를 고릅니다.</li><li><b>[바탕화면]</b>을 고르고 <b>[만들기]</b>를 누릅니다.</li></ol>')+
+    '</div><button id="fX" class="sub" type="button">확인</button>';
+  $('fsheet').classList.add('on');$('fX').onclick=closeSheet;
+}
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();fEv=e;justInst=false;toApp({t:'instReady',ready:true});checkInst();
+  if(landOn){late=false;drawLand()}
+  if(waitT){clearTimeout(waitT);waitT=null;$('note').style.display='none';if(!promptNow())showLand();return}
+});
+window.addEventListener('appinstalled',function(){fEv=null;justInst=true;setInst(true);doneMsg()});
+function promptNow(){
+  var e=fEv;if(!e)return false;fEv=null;
+  try{
+    var p=e.prompt();if(p&&p.catch)p.catch(function(){fEv=e;showLand()});
+    e.userChoice.then(function(r){if(r&&r.outcome==='accepted'){if(!isPC)doneMsg()}else note('설치를 취소했습니다. [설치]를 누르면 다시 할 수 있습니다.')});
+  }catch(x){fEv=e;return false}
+  return true;
+}
+
+/* ── 설치 첫 화면: 큰 단추 하나만. 이 화면이 떠 있는 동안에는 배차 앱을 부르지 않아 설치 단추가 빨리 준비됨 ── */
+var landOn=false,late=false;
+var inApp=isKakao||/NAVER\(|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(UA);
+var noChrome=/[?&]nochrome=1/.test(location.search); /* 크롬이 없는 안드로이드에서 되돌아온 경우 */
+var toChrome=isAnd&&!noChrome&&(inApp||isSam||!canPrompt); /* 삼성 인터넷은 설치가 자주 실패해 크롬으로 보냄 */
+var HERE=location.origin+location.pathname;
+/* 크롬으로 열기. 1.5초 뒤에도 그대로면 카카오톡은 기본 인터넷 앱으로, 나머지는 직접 하는 방법을 보여 줌 */
+function openChrome(){
+  var left=false,h=function(){if(document.hidden)left=true};
+  document.addEventListener('visibilitychange',h);
+  setTimeout(function(){document.removeEventListener('visibilitychange',h);if(left||document.hidden)return;if(isKakao)openOut();else{late=true;drawLand()}},1500);
+  try{location.href='intent://'+HERE.replace(/^https?:\/\//,'')+'?install=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(HERE+'?install=1&nochrome=1')+';end'}catch(e){}
+}
+function openOut(){try{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(HERE+'?install=1')}catch(e){}}
+function pic(k){
+  var f='<svg viewBox="0 0 84 60" aria-hidden="true"><rect x="1" y="1" width="82" height="58" rx="10" fill="#fff" stroke="#c9d3df" stroke-width="2"/>',b='stroke="#0057b8" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  if(k==='share')f+='<path d="M34 25h-5v23h26V25h-5M42 38V11M34 18l8-8 8 8" '+b+'/>';
+  if(k==='add')f+='<rect x="29" y="17" width="26" height="26" rx="6" '+b+'/><path d="M42 23v14M35 30h14" '+b+'/>';
+  if(k==='ok')f+='<rect x="16" y="18" width="52" height="24" rx="12" fill="#0057b8"/><text x="42" y="35" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">추가</text>';
+  if(k==='menu')f+='<circle cx="42" cy="17" r="4" fill="#0057b8"/><circle cx="42" cy="30" r="4" fill="#0057b8"/><circle cx="42" cy="43" r="4" fill="#0057b8"/>';
+  if(k==='menuh')f+='<circle cx="29" cy="30" r="4" fill="#0057b8"/><circle cx="42" cy="30" r="4" fill="#0057b8"/><circle cx="55" cy="30" r="4" fill="#0057b8"/>';
+  if(k==='down')f+='<path d="M42 13v24M33 29l9 9 9-9M28 47h28" '+b+'/>';
+  return f+'</svg>';
+}
+function st(k,t){return '<div class="st">'+pic(k)+'<div>'+t+'</div></div>'}
+function steps(){
+  if(isIos)return st('share','<b>1.</b> 공유 단추를 누릅니다.<br><span class="gray">안 보이면 <b>⋯</b>를 누르고 <b>[공유]</b></span>')+st('add','<b>2.</b> <b>[홈 화면에 추가]</b>를 누릅니다.<br><span class="gray">안 보이면 목록을 위로 올립니다</span>')+st('ok','<b>3.</b> 오른쪽 위 <b>[추가]</b>를 누르면 끝입니다.');
+  if(isSam)return st('down','<b>1.</b> 주소 칸 오른쪽의 <b>내려받기 모양</b>을 누릅니다.')+st('add','<b>2.</b> <b>[설치]</b>를 누르면 끝입니다.');
+  if(isAnd)return st('menu','<b>1.</b> 오른쪽 위 <b>점 세 개</b>를 누릅니다.')+st('add','<b>2.</b> <b>[앱 설치]</b> 또는 <b>[홈 화면에 추가]</b>를 누르고 <b>[설치]</b>를 누릅니다.');
+  if(isEdge)return st('menuh','<b>1.</b> 오른쪽 위 <b>점 세 개</b> → <b>[기타 도구]</b> → <b>[앱]</b>')+st('add','<b>2.</b> <b>[이 사이트를 앱으로 설치]</b> → <b>[설치]</b>');
+  return st('down','<b>1.</b> 주소창 오른쪽 끝의 <b>설치 모양</b>(화살표가 그려진 모니터)을 누릅니다.')+st('add','<b>2.</b> <b>[설치]</b>를 누르면 끝입니다.')+'<div class="gray" style="margin-top:10px">설치 모양이 없으면 오른쪽 위 <b>점 세 개</b>에서 <b>\''+NAME+'\'</b>와 <b>설치</b>가 함께 적힌 줄을 누릅니다. <b>[전송]</b>만 적힌 줄은 텔레비전으로 보내는 기능이니 누르지 마세요.</div>';
+}
+function drawLand(){
+  var act='',btn='',how='';
+  if(inst){how='<div style="margin-top:18px"><b>이미 설치되어 있습니다.</b><br>'+(isPC?'시작 메뉴':'앱 목록')+'에서 "<b>'+NAME+'</b>"을 여세요.</div>'}
+  else if(isIos&&isKakao){btn='사파리로 열기';act='out';how='<div class="how">사파리에서 이어서 설치합니다.</div>'}
+  else if(isIos&&inApp){btn='주소 복사';act='copy';how='<div class="how">복사한 주소를 <b>사파리</b>에 붙여 넣어 열어 주세요.</div>'}
+  else if(isIos){how='<div style="margin-top:18px"><b>세 번만 누르면 됩니다.</b></div>'+steps()}
+  else if(toChrome&&!(late&&!isKakao)){btn='설치';act='chrome';how='<div class="how">크롬으로 넘어가서 설치합니다.</div>'}
+  else if(isPC&&!canPrompt){btn='주소 복사';act='copy';how='<div class="how">이 브라우저에서는 설치할 수 없습니다.<br>복사한 주소를 <b>크롬</b>이나 <b>엣지</b>에서 열어 주세요.</div>'}
+  else if(fEv||!late){btn='설치';act='go';how='<div class="how">누른 뒤 작은 창에서 <b>[설치]</b>를 한 번 더 누르면 끝입니다.</div>'}
+  else{how='<div style="margin-top:18px"><b>아래 순서대로 눌러 주세요.</b></div>'+steps()+'<div class="how">이미 설치했다면 '+(isPC?'시작 메뉴':'앱 목록')+'에서 "'+NAME+'"을 여세요.</div>'}
+  $('lbox').innerHTML='<img class="ic" src="icon-192.png" alt=""><h1>하이트진로 청주공장</h1><div>업무용 차량 배차 신청</div>'+(btn?'<button class="big" id="lGo" type="button">'+btn+'</button>':'')+how+'<button class="skip" id="lSkip" type="button">설치하지 않고 쓰기</button>';
+  $('lSkip').onclick=function(){try{localStorage.setItem('cj_skip','1')}catch(e){}hideLand()};
+  if(btn)$('lGo').onclick=function(){if(act==='go')install();else if(act==='chrome')openChrome();else if(act==='out')openOut();else copy(HERE,'주소를 복사했습니다.')};
+}
+function showLand(){landOn=true;drawLand();$('land').classList.add('on')}
+function hideLand(){landOn=false;$('land').classList.remove('on');loadApp()}
+/* 한 번 누르면 바로 설치 창. 휴대폰이 아직 준비 중이면 최대 4초 기다렸다가 저절로 띄움 */
+var waitT=null;
+function already(){note(standalone?'이미 설치된 앱입니다.':'이미 설치되어 있습니다. '+(isPC?'시작 메뉴':'앱 목록')+'에서 "'+NAME+'"을 여세요.')}
+function install(){
+  if(inst){already();return}
+  if(waitT||promptNow())return;
+  if(isIos||!canPrompt||toChrome){showLand();return}
+  note('설치 창을 여는 중입니다…');
+  waitT=setTimeout(function(){waitT=null;$('note').style.display='none';late=true;showLand()},4000);
+}
+/* 처음 열 때: 설치한 앱이거나 '설치하지 않고 쓰기'를 고른 적이 있으면 바로 배차 앱, 아니면 설치 첫 화면 */
+var skip=false;try{skip=localStorage.getItem('cj_skip')==='1'}catch(e){}
+if(WANT){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+if(standalone||(skip&&!WANT))loadApp();
+else{showLand();if(isKakao)window.addEventListener('load',function(){setTimeout(function(){if(toChrome)openChrome();else openOut()},50)})}
+
+/* ── 복사, 공유 ── */
+function copy(text,msg){
+  function old(){var a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();note(ok?msg:'복사가 되지 않았습니다. 주소를 길게 눌러 복사해 주세요.')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){note(msg)},old)}else{old()}
+}
+function share(text,title){
+  if(NATIVE){NATIVE.share(text);return}
+  var c=function(){copy(text,'복사했습니다. 카톡 대화창에 붙여 넣어 보내세요.')};
+  if(navigator.share){navigator.share({title:title,text:text}).catch(function(e){if(!e||e.name!=='AbortError')c()})}else{c()}
+}
+
+/* ── 화면 켜 두기 ── */
+var wantWake=false,lock=null;
+function wake(){
+  if(NATIVE){NATIVE.keepAwake(wantWake);toApp({t:'wakeState',want:wantWake,ok:true});return}
+  if(!wantWake){if(lock){lock.release().catch(function(){});lock=null}toApp({t:'wakeState',want:false,ok:true});return}
+  if(!('wakeLock' in navigator)){toApp({t:'wakeState',want:true,ok:false});return}
+  if(lock||document.visibilityState!=='visible')return;
+  navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null});toApp({t:'wakeState',want:true,ok:true})}).catch(function(){toApp({t:'wakeState',want:true,ok:document.visibilityState!=='visible'})});
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&wantWake)wake()});
+
+/* ── 앱이 기억할 것 대신 보관: 기기 번호, 함께 쓰는 기기, 글씨 크기, 메뉴 폭 (비밀번호는 보관하지 않음) ── */
+var KEEPS=['car_dev','car_shared','car_fz','car_sw','car_reg_later'];
+function keepGet(){try{return JSON.parse(localStorage.getItem('cj_keep')||'{}')||{}}catch(e){return {}}}
+function keepSet(d){if(!d||typeof d!=='object')return;var k=keepGet();KEEPS.forEach(function(n){if(typeof d[n]==='string')k[n]=d[n].slice(0,64)});try{localStorage.setItem('cj_keep',JSON.stringify(k))}catch(e){}}
+/* 이 화면 안에 넣은 배차 앱에서 온 신호인지 확인 (다른 창이 보낸 것은 버림) */
+function mine(w){try{for(var i=0;i<6&&w;i++){if(w===$('app').contentWindow)return true;if(w===w.parent)return false;w=w.parent}}catch(e){}return false}
+
+/* ── 앱 화면에서 오는 요청 (구글 앱스 스크립트에서 온 것만 받음) ── */
+window.addEventListener('message',function(e){
+  if(!F_ORIGIN.test(e.origin)||!mine(e.source))return;
+  var d=e.data;if(!d||typeof d!=='object')return;
+  if(d.t==='ping'){
+    var newWin=appWin!==e.source;appWin=e.source;appOrigin=e.origin;toApp({t:'pong',v:6,standalone:standalone,installed:inst,ready:!!fEv,keep:keepGet()});
+    if(newWin)setTimeout(hideSplash,6000); /* 자료가 늦어도 6초 뒤에는 앱 화면을 보여 줌 */
+  }
+  else if(d.t==='ready'){hideSplash()}
+  else if(d.t==='keep'){keepSet(d.d)}
+  else if(d.t==='install'){install()}
+  else if(d.t==='share'){share(String(d.text||''),String(d.title||''))}
+  else if(d.t==='wake'){wantWake=!!d.on;wake()}
+  else if(d.t==='backDone'){backReply(!!d.handled)}
+});
+
+/* ── 휴대폰 뒤로 단추: 묻지 않고 바로 꺼짐. 크롬으로 설치한 앱은 뒤로 기록을 만들지 않아 한 번에 꺼짐 ──
+   설치 파일로 깐 앱은 열린 창이나 다른 메뉴가 있으면 그것부터 닫고, 첫 화면이면 바로 꺼짐 */
+var backT=null;
+function backReply(ok){if(!backT)return;clearTimeout(backT);backT=null;if(!ok&&NATIVE)NATIVE.exitApp()}
+window.appBack=function(){
+  if(!NATIVE||!appWin)return 'no';
+  if($('fsheet').classList.contains('on')){closeSheet();return 'ok'}
+  toApp({t:'back'});clearTimeout(backT);backT=setTimeout(function(){backReply(false)},400);return 'ok';
+};
+</script>
+</body>
+</html>
