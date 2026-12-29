@@ -240,11 +240,45 @@ function keepSet(d){if(!d||typeof d!=='object')return;var k=keepGet();KEEPS.forE
 function mine(w){try{for(var i=0;i<6&&w;i++){if(w===$('app').contentWindow)return true;if(w===w.parent)return false;w=w.parent}}catch(e){}return false}
 
 /* ── 앱 화면에서 오는 요청 (구글 앱스 스크립트에서 온 것만 받음) ── */
+/* ── 앱을 꺼도 오는 알림: 이 기기를 알림 받는 기기로 등록 ── */
+var PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function pushSub(){return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()})}
+function pushTell(){
+  var o={t:'pushState',sup:PUSH_OK,ios:isIos,app:standalone,perm:PUSH_OK?Notification.permission:'none',sub:null};
+  if(!PUSH_OK){toApp(o);return}
+  pushSub().then(function(s){if(s&&o.perm==='granted'){var j=s.toJSON();o.sub={e:j.endpoint,p:j.keys.p256dh,a:j.keys.auth}}toApp(o)},function(){toApp(o)});
+}
+function pushOff(){if(!PUSH_OK)return;pushSub().then(function(s){return s&&s.unsubscribe()}).then(pushTell,pushTell)}
+function keyBytes(k){var b=atob(k.replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function sameKey(s,k){try{var a=new Uint8Array(s.options.applicationServerKey);for(var i=0;i<k.length;i++)if(a[i]!==k[i])return false;return a.length===k.length}catch(x){return false}}
+function pushBox(t,b,btn){
+  $('fbox').innerHTML='<h3><img src="icon-192.png" alt="">'+t+'</h3><div>'+b+'</div>'+(btn?'<button id="pOn" type="button">'+btn+'</button>':'')+'<button id="fX" class="sub" type="button">닫기</button>';
+  $('fsheet').classList.add('on');$('fX').onclick=closeSheet;
+}
+function pushSheet(key){
+  if(isIos&&!standalone){pushBox('홈 화면 앱에서 켜 주세요','아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있습니다.<ol><li>사파리에서 공유 단추를 누르고 <b>[홈 화면에 추가]</b>를 누릅니다.</li><li>홈 화면의 <b>'+NAME+'</b> 아이콘으로 엽니다.</li><li>같은 곳에서 <b>[켜기]</b>를 누릅니다.</li></ol>');return}
+  if(!PUSH_OK){pushBox('이 기기에서는 켤 수 없습니다',isIos?'아이폰 설정에서 소프트웨어를 16.4 이상으로 올린 뒤 다시 해 주세요.':'크롬이나 엣지로 열어 주세요.');return}
+  if(Notification.permission==='denied'){pushBox('알림이 막혀 있습니다',(isPC?'<ol><li>주소창 왼쪽(또는 앱 위쪽 점 세 개)의 <b>사이트 정보</b>를 누릅니다.</li><li><b>알림</b>을 <b>허용</b>으로 바꿉니다.</li><li>앱을 껐다가 다시 엽니다.</li></ol>':'<ol><li>휴대폰 <b>설정</b>을 엽니다.</li><li><b>'+(isIos?'알림':'애플리케이션')+'</b>에서 <b>'+NAME+'</b>를 누릅니다.</li><li><b>알림</b>을 <b>허용</b>으로 바꾸고 앱을 다시 엽니다.</li></ol>'));return}
+  pushBox('앱을 꺼도 알림 받기','아래 단추를 누른 뒤 <b>[허용]</b>을 누르면 끝입니다.'+(isPC?'<br>컴퓨터는 화면 오른쪽 아래에 알림 창이 올라옵니다. 크롬이나 엣지를 완전히 종료한 동안에는 오지 않고, 다시 켜면 옵니다.':''),'알림 켜기');
+  $('pOn').onclick=function(){
+    var b=$('pOn');b.disabled=true;b.textContent='켜는 중입니다…';
+    var no=function(m){b.disabled=false;b.textContent='알림 켜기';note(m);pushTell()};
+    var ask=new Promise(function(ok){var p=Notification.requestPermission(ok);if(p&&p.then)p.then(ok)});
+    ask.then(function(v){
+      if(v!=='granted'){closeSheet();if(v==='denied')pushSheet(key);else note('알림을 켜지 않았습니다.');pushTell();return}
+      var k=keyBytes(key);
+      return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription().then(function(s){
+        if(s&&sameKey(s,k))return s;
+        return (s?s.unsubscribe():Promise.resolve()).then(function(){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})})})})
+      .then(function(){closeSheet();note('이 기기에서 알림을 받습니다.');pushTell()});
+    }).catch(function(x){no('알림을 켜지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.')});
+  };
+}
 window.addEventListener('message',function(e){
   if(!F_ORIGIN.test(e.origin)||!mine(e.source))return;
   var d=e.data;if(!d||typeof d!=='object')return;
   if(d.t==='ping'){
-    var newWin=appWin!==e.source;appWin=e.source;appOrigin=e.origin;toApp({t:'pong',v:6,standalone:standalone,installed:inst,ready:!!fEv,keep:keepGet()});
+    var newWin=appWin!==e.source;appWin=e.source;appOrigin=e.origin;toApp({t:'pong',v:7,standalone:standalone,installed:inst,ready:!!fEv,keep:keepGet()});
     if(newWin)setTimeout(hideSplash,6000); /* 자료가 늦어도 6초 뒤에는 앱 화면을 보여 줌 */
   }
   else if(d.t==='ready'){hideSplash()}
@@ -252,6 +286,9 @@ window.addEventListener('message',function(e){
   else if(d.t==='install'){install()}
   else if(d.t==='share'){share(String(d.text||''),String(d.title||''))}
   else if(d.t==='wake'){wantWake=!!d.on;wake()}
+  else if(d.t==='pushState'){pushTell()}
+  else if(d.t==='pushOn'){pushSheet(String(d.key||''))}
+  else if(d.t==='pushOff'){pushOff()}
   else if(d.t==='backDone'){backReply(!!d.handled)}
 });
 
