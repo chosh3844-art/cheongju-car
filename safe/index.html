@@ -178,7 +178,7 @@ td small{display:block;color:var(--sub);font-size:13px}
   <p>안전한 운행이 청주공장의 힘입니다. &nbsp;|&nbsp; <b id="clock"></b></p></div></div>
  <div class="sum"><span><i class="dot" style="background:#34d399"></i>대기<b id="s-idle">0</b></span><span><i class="dot" style="background:#60a5fa"></i>운행중<b id="s-active">0</b></span><span><i class="dot" style="background:#fbbf24"></i>정비<b id="s-maint">0</b></span></div>
  <div class="tools">
-  <button id="b-xl"><svg class="i"><use href="#ln"/></svg>엑셀 연결<i class="dot" id="xdot" style="margin:0"></i></button>
+  <button id="b-xl"><svg class="i"><use href="#ln"/></svg>실시간 저장<i class="dot" id="xdot" style="margin:0"></i></button>
   <button id="b-print"><svg class="i"><use href="#prn"/></svg>운행일지 인쇄</button>
   <button id="b-csv"><svg class="i"><use href="#dn"/></svg>엑셀용 저장</button>
   <button id="b-save"><svg class="i"><use href="#sv"/></svg>백업</button>
@@ -193,10 +193,11 @@ td small{display:block;color:var(--sub);font-size:13px}
  <form id="fm" novalidate>
   <div><div class="rowb"><label class="f" for="f-car">차량 선택 <em>*</em></label><button type="button" class="link" id="b-cars">+ 차량 추가·관리</button></div><select id="f-car" class="in" style="font-weight:600"></select></div>
   <div class="two"><label class="f">신청자(운전자) <em>*</em><input id="f-user" class="in" placeholder="이름" autocomplete="off" maxlength="30"></label><label class="f">부서 <em>*</em><input id="f-dept" class="in" list="depts" placeholder="고르거나 입력" autocomplete="off" maxlength="30"><datalist id="depts"></datalist></label></div>
-  <div class="two dt"><label class="f"><span>출발 일시 <em>*</em></span><input id="f-start" type="datetime-local" class="in" ></label><label class="f"><span>복귀 예정 일시 <em>*</em></span><input id="f-end" type="datetime-local" class="in" ></label></div>
+  <div class="two dt"><label class="f"><span>출발예정 일시 <em>*</em></span><input id="f-start" type="datetime-local" class="in" ></label><label class="f"><span>복귀예정 일시 <em>*</em></span><input id="f-end" type="datetime-local" class="in" ></label></div>
   <div class="warn" id="warn" hidden></div>
   <div><label class="f" for="f-dest">목적지 선택 <em>*</em></label><div class="chips" id="chips"></div><input id="f-dest" class="in" placeholder="위에서 고르거나 직접 입력하세요" maxlength="60" autocomplete="off"></div>
-  <div class="two" style="grid-template-columns:1fr 135px"><label class="f">운행 목적<input id="f-purpose" class="in" placeholder="예: 업무 협의" maxlength="80"></label><label class="f">출발 계기판(km)<input id="f-odo" class="in num" inputmode="numeric" placeholder="미입력"></label></div>
+  <div class="two" style="grid-template-columns:1fr 135px"><label class="f">운행 목적<input id="f-purpose" class="in" placeholder="예: 업무 협의" maxlength="80"></label><label class="f">출발 계기판(km)<input id="f-odo" class="in num" inputmode="numeric" placeholder="나중에 입력"></label></div>
+  <p class="note" style="margin-top:-6px">출발 계기판은 비워 두고 다녀와서 [반납]할 때 넣어도 됩니다.</p>
   <div class="safe" id="safeBox"></div>
   <button class="btn p wide" id="b-send">배차 신청하기</button>
   <p class="note C" id="hint"></p>
@@ -219,7 +220,7 @@ td small{display:block;color:var(--sub);font-size:13px}
  <section id="log" class="card" hidden>
   <div id="ptitle"><div><h2>청주공장 안전운행 통합관리 · 월별 운행일지</h2><div>조회 월: <span id="p-m"></span> · 차량: <span id="p-c"></span> · 관리부서: 생산지원팀</div></div><div class="R">안전한 운행이 청주공장의 힘입니다.<br>출력일시: <span id="p-now"></span></div></div>
   <div class="bar np"><div><b>조회 월</b><input type="month" id="l-m" class="in" aria-label="조회 월"><select id="l-car" class="in" aria-label="차량"></select></div><div><button class="btn g" id="b-xlsx">차량별 엑셀 저장</button><button class="btn n" id="b-print2">운행일지 인쇄</button></div></div>
-  <div class="scroll"><table><thead><tr><th class="C">날짜</th><th>차량(번호)</th><th>운전자</th><th>부서</th><th>목적지</th><th class="R">출발(km)</th><th class="R">도착(km)</th><th class="R">주행(km)</th><th class="C">안전점검</th><th>비고</th></tr></thead><tbody id="l-b"></tbody><tfoot><tr><td colspan="7" class="R">월별 운행 합계 (반납완료 <span id="l-n">0</span>건)</td><td class="R nw"><span id="l-km">0</span> km</td><td colspan="2"></td></tr></tfoot></table></div>
+  <div class="scroll"><table><thead><tr><th class="C">날짜</th><th>차량(번호)</th><th>운전자</th><th>부서</th><th>목적지</th><th class="C">출발시간</th><th class="C">도착시간</th><th class="R">출발(km)</th><th class="R">도착(km)</th><th class="R">주행(km)</th><th class="C">안전점검</th><th>비고</th></tr></thead><tbody id="l-b"></tbody><tfoot><tr><td colspan="9" class="R">월별 운행 합계 (반납완료 <span id="l-n">0</span>건)</td><td class="R nw"><span id="l-km">0</span> km</td><td colspan="2"></td></tr></tfoot></table></div>
  </section>
 </div>
 </main>
@@ -233,6 +234,7 @@ const CHECKS=['타이어 공기압·마모','브레이크 작동','등화장치 
 const FIRST_CARS=[                                              // 처음 한 번만 쓰이는 차량 목록. odo:null = 계기판 미입력
  {id:'v-grandeur',name:'그랜저',plate:'번호 입력 필요',type:'업무용 세단',odo:null,maint:false},
  {id:'v-ioniq',name:'아이오닉',plate:'번호 입력 필요 ',type:'업무용 전기차',odo:null,maint:false}];
+const LINK='https://script.google.com/macros/s/AKfycbzWwYQSK9VB_CrPzLl_n3Q3jaY4vKLKxgTng42pzHuUtv_O8DJmc42u1ATnbMUT17Ek0Q/exec';   // 함께 쓰는 저장소(구글 시트) 주소
 const KEY='cheongju_car_dispatch_v1', H0=7, H1=21;
 
 const $=i=>document.getElementById(i), pad=n=>String(n).padStart(2,'0');
@@ -247,10 +249,11 @@ const NAMES={idle:'대기',active:'운행중',reserved:'예약',completed:'반�
 const tag=k=>`<span class="tag ${k}">${NAMES[k]}</span>`;
 const isLate=d=>d.status==='active'&&d.end<dt(new Date());
 const carOf=id=>app.cars.find(v=>v.id===id)||{name:'삭제된 차량',plate:'-',type:'',odo:null};
+const S=d=>d.leftAt||d.start,from=d=>d.leftAt&&d.leftAt<d.start?d.leftAt:d.start;   // 실제 출발(없으면 예정), 차를 쓰기 시작하는 때
 const dist=d=>d.endOdo!=null&&d.startOdo!=null?d.endOdo-d.startOdo:null;
 
 /* ───────── 저장 ───────── */
-let app={cars:FIRST_CARS.map(v=>({...v})),list:[],xl:false,linked:'',dels:[],backup:'',excel:''},day=new Date(),tab='status',canSave=true;
+let app={cars:FIRST_CARS.map(v=>({...v})),list:[],on:false,code:'',linked:'',dels:[],backup:'',excel:''},day=new Date(),tab='status',canSave=true;
 function valid(o){return o&&Array.isArray(o.cars)&&o.cars.length&&o.cars.every(v=>v&&v.id&&v.name)&&Array.isArray(o.list)&&o.list.every(d=>d&&d.id&&d.carId&&NAMES[d.status]&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(d.start)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(d.end))}
 function load(){
  let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){canSave=false;return}
@@ -289,14 +292,14 @@ function clash(carId,s,e,skip){
  return app.list.find(d=>{
   if(d.carId!==carId||d.id===skip||(d.status!=='active'&&d.status!=='reserved'))return false;
   const de=d.status==='active'&&d.end<now?now:d.end;   // 아직 안 돌아온 차는 지금까지 쓰는 것으로 봄
-  return s<de&&e>d.start});
+  return s<de&&e>from(d)});
 }
 function problem(){
  const v=app.cars.find(x=>x.id===$('f-car').value),s=$('f-start').value,e=$('f-end').value;
  if(!v)return'등록된 차량이 없습니다. 차량을 먼저 추가해 주세요.';
  if(v.maint)return'정비중인 차량이라 신청할 수 없습니다.';
  if(!s||!e)return'';
- if(s>=e)return'복귀 예정 일시는 출발 일시보다 늦어야 합니다.';
+ if(s>=e)return'복귀예정 일시는 출발예정 일시보다 늦어야 합니다.';
  const c=clash(v.id,s,e);
  if(c)return`이미 ${mdhm(c.start)} ~ ${mdhm(c.end)} ${c.user}님 ${NAMES[c.status]} 일정이 있습니다.`;
  return'';
@@ -323,16 +326,16 @@ function drawCars(){
   const nx=app.list.filter(d=>d.carId===v.id&&d.status==='reserved').sort((x,y)=>x.start<y.start?-1:1)[0];
   const k=a?(isLate(a)?'late':'active'):v.maint?'maintenance':'idle';c[a?'active':v.maint?'maint':'idle']++;
   const e=/전기/.test(v.type);let info;
-  if(a)info=`<div class="info ${k==='late'?'r':'b'}"><div><span>운전자</span><b>${esc(a.user)} (${esc(a.dept)})</b></div><div><span>목적지</span><b>${esc(a.dest)}</b></div><div><span>운행 시간</span><b>${mdhm(a.start)} ~ ${mdhm(a.end)}</b></div></div>`;
+  if(a)info=`<div class="info ${k==='late'?'r':'b'}"><div><span>운전자</span><b>${esc(a.user)} (${esc(a.dept)})</b></div><div><span>목적지</span><b>${esc(a.dest)}</b></div><div><span>운행 시간</span><b>${mdhm(S(a))} ~ ${mdhm(a.end)}</b></div></div>`;
   else if(v.maint)info='<div class="info y">정비중이라 배차할 수 없습니다.</div>';
   else if(!nx)info='<div class="info g">지금 바로 배차할 수 있습니다.</div>';
   else info='';
-  if(nx)info+=`<div class="info y"><b>${nx.start<now?'출발 처리 안 된 예약':'다음 예약'}</b> ${mdhm(nx.start)} ~ ${mdhm(nx.end)} · ${esc(nx.user)} (${esc(nx.dest)})</div>`;
-  return`<div class="card car"><div class="top"><div class="ic ${e?'e':''}"><svg class="i"><use href="#${e?'zap':'car'}"/></svg></div><div><h3>${esc(v.name)} <small>(${esc(v.plate)})</small></h3><div class="note">${esc(v.type)} · 계기판 <b>${odoTxt(v.odo)}</b></div></div>${tag(k)}</div>${info}<div class="acts"><button class="btn" data-pick="${esc(v.id)}" ${v.maint?'disabled':''}>이 차량으로 신청</button>${a?`<button class="btn g" data-ret="${esc(a.id)}">반납 처리</button>`:nx&&!v.maint?`<button class="btn p" data-go="${esc(nx.id)}">예약 출발</button>`:''}</div></div>`}).join('')||'<div class="card empty">등록된 차량이 없습니다.</div>';
+  if(nx)info+=`<div class="info y"><b>${nx.end<now?'반납 입력이 필요한 예약':nx.start<now?'출발 시간이 된 예약':'다음 예약'}</b> ${mdhm(nx.start)} ~ ${mdhm(nx.end)} · ${esc(nx.user)} (${esc(nx.dest)})</div>`;
+  return`<div class="card car"><div class="top"><div class="ic ${e?'e':''}"><svg class="i"><use href="#${e?'zap':'car'}"/></svg></div><div><h3>${esc(v.name)} <small>(${esc(v.plate)})</small></h3><div class="note">${esc(v.type)} · 계기판 <b>${odoTxt(v.odo)}</b></div></div>${tag(k)}</div>${info}<div class="acts"><button class="btn" data-pick="${esc(v.id)}" ${v.maint?'disabled':''}>이 차량으로 신청</button>${a?`<button class="btn g" data-ret="${esc(a.id)}">반납 처리</button>`:nx&&!v.maint?`<button class="btn p" data-go="${esc(nx.id)}">예약 출발</button>${nx.start<now?`<button class="btn g" data-ret="${esc(nx.id)}">반납 처리</button>`:''}`:''}</div></div>`}).join('')||'<div class="card empty">등록된 차량이 없습니다.</div>';
  $('s-idle').textContent=c.idle;$('s-active').textContent=c.active;$('s-maint').textContent=c.maint;
  const w=waiting(),B=`마지막 백업: ${app.backup||'없음'}`;
- $('xdot').style.background=!app.xl?'#94a3b8':link==='ok'&&!w?'#34d399':link==='bad'?'#f87171':'#fbbf24';
- $('hint').textContent=!canSave&&!app.xl?'저장이 막혀 있습니다. [백업]으로 보관해 주세요.':!app.xl?`이 컴퓨터에 저장 중 · 마지막 엑셀 저장: ${app.excel||'없음'} · ${B}`:link==='ask'?`위쪽 [엑셀 연결]을 눌러 주세요${w?` · 저장 대기 ${w}건`:''}`:link==='bad'?`엑셀 파일을 읽지 못함 · 이 컴퓨터에 보관 중${w?` (저장 대기 ${w}건)`:''}`:link==='busy'?`엑셀이 열려 있어 저장 대기 ${w}건 · 엑셀을 닫으면 저장됩니다`:w?`엑셀에 저장하는 중… (${w}건)`:link==='ok'?`엑셀에 저장됨 · ${seen} 확인`:'엑셀 파일을 확인하는 중…';
+ $('xdot').style.background=!app.on?'#94a3b8':link==='ok'&&!w?'#34d399':link==='bad'?'#f87171':'#fbbf24';
+ $('hint').textContent=!canSave&&!app.on?'저장이 막혀 있습니다. [백업]으로 보관해 주세요.':!app.on?`이 컴퓨터에 저장 중 · 마지막 엑셀 저장: ${app.excel||'없음'} · ${B}`:link==='ask'?`접속 비밀번호가 필요합니다. 위쪽 [실시간 저장]을 눌러 주세요${w?` · 저장 대기 ${w}건`:''}`:link==='bad'?`인터넷 연결 끊김 · 이 컴퓨터에 보관 중${w?` (저장 대기 ${w}건)`:''}`:w?`저장하는 중… (${w}건)`:link==='ok'?`실시간 저장됨 · ${seen} 확인`:'함께 쓰는 저장소를 확인하는 중…';
 }
 function drawTL(){
  $('tlday').textContent=day.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
@@ -343,7 +346,7 @@ function drawTL(){
  $('tl').innerHTML=`<div class="tr"><div class="nm note">차량</div><div class="lane h">${h}</div></div>`+app.cars.map(v=>{
   let c='';for(let i=H0;i<H1;i++)c+=`<button class="c" data-cell="${esc(v.id)}" data-h="${i}" title="${pad(i)}:00 신청 입력" aria-label="${esc(v.name)} ${pad(i)}시 신청"></button>`;
   const ev=app.list.filter(d=>d.carId===v.id&&d.status!=='cancelled').map(d=>{
-   const s=d.start,e=d.status==='completed'?(d.returnedAt||d.end):isLate(d)?now:d.end;
+   const s=S(d),e=d.status==='completed'?(d.returnedAt||d.end):isLate(d)?now:d.end;
    if(s>=hi||e<=lo)return'';const a=pos(s),b=Math.max(pos(e),a+1.2);
    return`<button class="ev ${isLate(d)?'late':d.status}" data-ev="${esc(d.id)}" style="left:calc(${a}% + 1px);width:calc(${Math.min(b,100)-a}% - 2px)" title="${esc(`${d.dest} · ${d.user} (${mdhm(s)} ~ ${mdhm(e)})`)}"><b>${esc(d.dest)} · ${esc(d.user)}</b><span>${hm(s)}~${hm(e)}</span></button>`}).join('');
   return`<div class="tr"><div class="nm">${esc(v.name)}<small>${esc(v.plate)}</small></div><div class="lane">${c}${ev}${line}</div></div>`}).join('');
@@ -353,15 +356,15 @@ function drawHist(){
  const l=app.list.filter(d=>{const v=carOf(d.carId);return(!st||d.status===st)&&(!cv||d.carId===cv)&&(!q||[v.name,v.plate,d.user,d.dept,d.dest,d.purpose].join(' ').toLowerCase().includes(q))}).sort((a,b)=>a.start<b.start?1:-1);
  $('h-n').textContent=l.length;$('h-0').hidden=!!l.length;
  $('h-b').innerHTML=l.map(d=>{const v=carOf(d.carId),km=dist(d),i=esc(d.id);
-  const b=d.status==='reserved'?`<button class="mini b" data-go="${i}">출발</button><button class="mini r" data-can="${i}">취소</button>`:d.status==='active'?`<button class="mini g" data-ret="${i}">반납</button><button class="mini r" data-can="${i}">취소</button>`:d.status==='completed'?`<button class="mini s" data-ret="${i}">반납 수정</button>`:'';
-  return`<tr><td><b>${esc(v.name)}</b><small>${esc(v.plate)}</small></td><td>${tag(isLate(d)?'late':d.status)}</td><td>${esc(d.user)}<small>${esc(d.dept)}</small></td><td>${esc(d.dest)}<small>${esc(d.purpose||'-')}</small></td><td class="nw">${mdhm(d.start)} ~ ${mdhm(d.returnedAt||d.end)}</td><td class="R nw"><b>${km==null?'-':n(km)+' km'}</b></td><td class="R nw">${b}</td></tr>`}).join('');
+  const b=d.status==='reserved'?`<button class="mini b" data-go="${i}">출발</button><button class="mini g" data-ret="${i}">반납</button><button class="mini r" data-can="${i}">취소</button>`:d.status==='active'?`<button class="mini g" data-ret="${i}">반납</button><button class="mini r" data-can="${i}">취소</button>`:d.status==='completed'?`<button class="mini s" data-ret="${i}">반납 수정</button>`:'';
+  return`<tr><td><b>${esc(v.name)}</b><small>${esc(v.plate)}</small></td><td>${tag(isLate(d)?'late':d.status)}</td><td>${esc(d.user)}<small>${esc(d.dept)}</small></td><td>${esc(d.dest)}<small>${esc(d.purpose||'-')}</small></td><td class="nw">${mdhm(S(d))} ~ ${mdhm(d.returnedAt||d.end)}<small>${d.leftAt||d.returnedAt?'실제':'예정'}</small></td><td class="R nw"><b>${km==null?'-':n(km)+' km'}</b></td><td class="R nw">${b}</td></tr>`}).join('');
 }
 function drawLog(){
  const m=$('l-m').value,cv=$('l-car').value;
- const l=app.list.filter(d=>(d.status==='completed'||d.status==='active')&&(!m||d.start.startsWith(m))&&(!cv||d.carId===cv)).sort((a,b)=>a.start<b.start?-1:1);
+ const l=app.list.filter(d=>(d.status==='completed'||d.status==='active')&&(!m||S(d).startsWith(m))&&(!cv||d.carId===cv)).sort((a,b)=>S(a)<S(b)?-1:1);
  let sum=0,cnt=0;
  $('l-b').innerHTML=l.map(d=>{const v=carOf(d.carId),km=dist(d);if(d.status==='completed'){cnt++;sum+=km||0}
-  return`<tr><td class="C nw">${d.start.slice(5,10)}</td><td>${esc(v.name)} (${esc(v.plate)})</td><td>${esc(d.user)}</td><td>${esc(d.dept)}</td><td>${esc(d.dest)}</td><td class="R">${d.startOdo==null?'-':n(d.startOdo)}</td><td class="R">${d.endOdo==null?'-':n(d.endOdo)}</td><td class="R"><b>${km==null?'운행중':n(km)}</b></td><td class="C">${d.checks.length===CHECKS.length?'완료':'미확인'}</td><td>${esc([d.purpose,d.note].filter(Boolean).join(' / ')||'-')}</td></tr>`}).join('')||'<tr><td colspan="10" class="empty">해당 월의 운행 기록이 없습니다.</td></tr>';
+  return`<tr><td class="C nw">${S(d).slice(5,10)}</td><td>${esc(v.name)} (${esc(v.plate)})</td><td>${esc(d.user)}</td><td>${esc(d.dept)}</td><td>${esc(d.dest)}</td><td class="C nw">${hm(S(d))}</td><td class="C nw">${d.returnedAt?(d.returnedAt.slice(0,10)===S(d).slice(0,10)?hm(d.returnedAt):mdhm(d.returnedAt)):'-'}</td><td class="R">${d.startOdo==null?'-':n(d.startOdo)}</td><td class="R">${d.endOdo==null?'-':n(d.endOdo)}</td><td class="R"><b>${km==null?'운행중':n(km)}</b></td><td class="C">${d.checks.length===CHECKS.length?'완료':'미확인'}</td><td>${esc([d.purpose,d.note].filter(Boolean).join(' / ')||'-')}</td></tr>`}).join('')||'<tr><td colspan="12" class="empty">해당 월의 운행 기록이 없습니다.</td></tr>';
  $('l-n').textContent=cnt;$('l-km').textContent=n(sum);
  $('p-m').textContent=m?`${m.slice(0,4)}년 ${+m.slice(5)}월`:'전체';$('p-c').textContent=cv?`${carOf(cv).name} (${carOf(cv).plate})`:'전체';
 }
@@ -385,18 +388,17 @@ $('fm').onsubmit=e=>{
  if(p)return toast(p,'error');
  if(!val('f-user'))return bad('f-user','신청자(운전자) 이름을 입력해 주세요.');
  if(!val('f-dept'))return bad('f-dept','부서를 입력해 주세요.');
- if(!val('f-start')||!val('f-end'))return bad('f-start','출발 일시와 복귀 예정 일시를 입력해 주세요.');
+ if(!val('f-start')||!val('f-end'))return bad('f-start','출발예정 일시와 복귀예정 일시를 입력해 주세요.');
  if(!val('f-dest'))return bad('f-dest','목적지를 고르거나 입력해 주세요.');
  const now=startsNow(),odo=parseOdo(val('f-odo')),ck=checked($('safeBox')),v=carOf($('f-car').value);
  if(val('f-odo')&&odo==null)return bad('f-odo','계기판은 숫자만 입력해 주세요.');
  if(now){
   if(app.list.some(d=>d.carId===v.id&&d.status==='active'))return toast('이 차량은 아직 반납되지 않았습니다. 먼저 반납 처리해 주세요.','error');
-  if(odo==null)return bad('f-odo','바로 출발하는 신청은 출발 계기판을 입력해야 합니다.');
-  if(v.odo!=null&&odo<v.odo)return bad('f-odo',`직전 계기판(${n(v.odo)} km)보다 작습니다. 다시 확인해 주세요.`);
+  if(odo!=null&&v.odo!=null&&odo<v.odo)return bad('f-odo',`직전 계기판(${n(v.odo)} km)보다 작습니다. 다시 확인해 주세요.`);
   if(ck.length<CHECKS.length)return toast('안전점검 다섯 가지를 모두 확인해 주세요.','error');
  }
- app.list.push({id:newId(),carId:v.id,user:val('f-user'),dept:val('f-dept'),dest:val('f-dest'),purpose:val('f-purpose'),start:val('f-start'),end:val('f-end'),startOdo:now?odo:null,endOdo:null,returnedAt:null,status:now?'active':'reserved',checks:now?ck:[],note:'',createdAt:dt(new Date()),dirty:true});
- if(now)v.odo=odo;
+ app.list.push({id:newId(),carId:v.id,user:val('f-user'),dept:val('f-dept'),dest:val('f-dest'),purpose:val('f-purpose'),start:val('f-start'),end:val('f-end'),startOdo:now?odo:null,endOdo:null,leftAt:now?val('f-start'):null,returnedAt:null,status:now?'active':'reserved',checks:now?ck:[],note:'',createdAt:dt(new Date()),dirty:true});
+ if(now&&odo!=null)v.odo=odo;
  const ok=save();draw();resetForm();if(ok)toast(now?'출발 처리했습니다. 운행중으로 표시됩니다.':'배차 예약을 등록했습니다.');sync();
 };
 
@@ -407,29 +409,40 @@ function goTrip(id){
  if(v.maint)return toast('정비중인 차량입니다.','error');
  if(app.list.some(x=>x.carId===d.carId&&x.status==='active'))return toast('이 차량은 아직 반납되지 않았습니다. 먼저 반납 처리해 주세요.','error');
  const nowS=dt(new Date());
- if(nowS>=d.end)return toast('복귀 예정 시간이 지난 예약입니다. 취소하고 다시 신청해 주세요.','error');
+ if(nowS>=d.end)return toast('복귀예정 시간이 지난 예약입니다. 이미 다녀왔으면 [반납]에서 실제 시간을 넣어 주세요.','error');
  const c=clash(d.carId,nowS,d.end,d.id);if(c)return toast(`지금 출발하면 ${mdhm(c.start)} ${c.user}님 예약과 겹칩니다.`,'error');
- const f=modal('출발 처리',`<label class="f">출발 계기판(km) <em>*</em><input class="in num" name="odo" inputmode="numeric" value="${v.odo==null?'':n(v.odo)}" placeholder="계기판 숫자"></label><div class="safe">${safeHTML('safe2')}</div>`+foot('출발'),{sub:`${v.name} (${v.plate}) · ${d.user}`,ok(){
+ const f=modal('출발 처리',`<label class="f">출발 계기판(km)<input class="in num" name="odo" inputmode="numeric" value="${v.odo==null?'':n(v.odo)}" placeholder="반납할 때 넣어도 됩니다"></label><div class="safe">${safeHTML('safe2')}</div>`+foot('출발'),{sub:`${v.name} (${v.plate}) · ${d.user}`,ok(){
   if(d.status!=='reserved'){close();return toast('다른 곳에서 이미 처리한 예약입니다.','error')}
   const o=parseOdo(f.elements.odo.value),ck=checked(f);
-  if(o==null)return toast('출발 계기판을 숫자로 입력해 주세요.','error');
-  if(v.odo!=null&&o<v.odo)return toast(`직전 계기판(${n(v.odo)} km)보다 작습니다.`,'error');
+  if(f.elements.odo.value.trim()&&o==null)return toast('출발 계기판은 숫자만 입력해 주세요.','error');
+  if(o!=null&&v.odo!=null&&o<v.odo)return toast(`직전 계기판(${n(v.odo)} km)보다 작습니다.`,'error');
   if(ck.length<CHECKS.length)return toast('안전점검 다섯 가지를 모두 확인해 주세요.','error');
-  Object.assign(d,{status:'active',startOdo:o,checks:ck,start:dt(new Date()),dirty:true});v.odo=o;save();close();draw();fillOdo();toast('출발 처리했습니다. 안전운전 하세요.');sync()}});
+  Object.assign(d,{status:'active',startOdo:o,checks:ck,leftAt:dt(new Date()),dirty:true});if(o!=null)v.odo=o;save();close();draw();fillOdo();toast('출발 처리했습니다. 안전운전 하세요.');sync()}});
 }
 function cancel(id){const d=find(id);if(!d)return;ask('배차 취소',`${carOf(d.carId).name} · ${d.user}님 (${mdhm(d.start)}) 배차를 취소할까요?`,'배차 취소',()=>{if(d.status!=='active'&&d.status!=='reserved')return toast('이미 처리된 배차입니다.','error');d.status='cancelled';d.dirty=true;save();draw();toast('배차를 취소했습니다.','info');sync()})}
 function giveBack(id){
- const d=find(id);if(!d)return;const v=carOf(d.carId),edit=d.status==='completed';
- const f=modal(edit?'반납 내용 수정':'차량 반납 처리',`<div class="pair"><div><span>출발 계기판</span><b>${odoTxt(d.startOdo)}</b></div><div><span>주행거리(자동 계산)</span><b id="calc" style="color:var(--green)">-</b></div></div><label class="f">도착 계기판(km) <em>*</em><input class="in num" name="odo" inputmode="numeric" value="${edit?n(d.endOdo):''}" placeholder="계기판 숫자"></label><label class="f">비고 / 특이사항<textarea class="in" name="note" rows="2" maxlength="200" placeholder="예: 정상 반납, 충전 상태">${esc(d.note)}</textarea></label>`+foot(edit?'수정 저장':'반납 완료','g'),{green:true,sub:`${v.name} (${v.plate}) · ${d.user}`,ok(){
-  if(!edit&&d.status!=='active'){close();return toast('다른 곳에서 이미 반납 처리했습니다.','error')}
-  const o=parseOdo(f.elements.odo.value);
+ const d=find(id);if(!d||d.status==='cancelled')return;const v=carOf(d.carId),was=d.status,edit=was==='completed',now=dt(new Date());
+ const done=app.list.filter(x=>x.carId===d.carId&&x.id!==d.id&&x.status==='completed'&&x.endOdo!=null);
+ const before=t=>done.filter(x=>S(x)<t).sort((a,b)=>S(a)<S(b)?1:-1)[0],after=t=>done.filter(x=>S(x)>t).sort((a,b)=>S(a)<S(b)?-1:1)[0];
+ const p=before(S(d)),so=d.startOdo??(p?p.endOdo:after(S(d))?null:v.odo),noCk=d.checks.length<CHECKS.length;
+ const f=modal(edit?'반납 내용 수정':'차량 반납 처리',`<div class="two"><label class="f">출발 계기판(km) <em>*</em><input class="in num" name="so" inputmode="numeric" value="${so==null?'':n(so)}" placeholder="계기판 숫자"></label><label class="f">도착 계기판(km) <em>*</em><input class="in num" name="eo" inputmode="numeric" value="${edit?n(d.endOdo):''}" placeholder="계기판 숫자"></label></div><label class="f">출발시간 <em>*</em><input class="in" type="datetime-local" name="lt" value="${S(d)>now?'':S(d)}"></label><label class="f">도착시간 <em>*</em><input class="in" type="datetime-local" name="rt" value="${d.returnedAt||now}"></label><div class="pair"><div><span>주행거리(자동 계산)</span><b id="calc" style="color:var(--green)">-</b></div><div><span>운행 시간(자동 계산)</span><b id="calt">-</b></div></div>${noCk?`<div class="safe">${safeHTML('safe3').replace('>필수 확인<','>출발 전에 점검한 것만<')}</div>`:''}<label class="f">비고 / 특이사항<textarea class="in" name="note" rows="2" maxlength="200" placeholder="예: 정상 반납, 충전 상태">${esc(d.note)}</textarea></label>`+foot(edit?'수정 저장':'반납 완료','g'),{green:true,sub:`${v.name} (${v.plate}) · ${d.user}`,ok(){
+  const g=k=>f.elements[k].value.trim(),s=parseOdo(g('so')),o=parseOdo(g('eo')),lt=g('lt').slice(0,16),rt=g('rt').slice(0,16),T=dt(new Date(Date.now()+6e4));
+  if(d.status!==was){close();return toast('다른 곳에서 이미 처리했습니다.','error')}
+  if(s==null)return toast('출발 계기판을 숫자로 입력해 주세요.','error');
   if(o==null)return toast('도착 계기판을 숫자로 입력해 주세요.','error');
-  if(o<d.startOdo)return toast('도착 계기판은 출발 계기판보다 작을 수 없습니다.','error');
-  if(edit&&o!==d.endOdo){const nx=app.list.find(x=>x.carId===d.carId&&x.id!==d.id&&x.startOdo!=null&&x.start>=d.start&&x.startOdo<o&&x.status!=='cancelled');if(nx)return toast(`다음 운행의 출발 계기판(${n(nx.startOdo)} km)보다 클 수 없습니다.`,'error')}
-  const note=f.elements.note.value.trim();
-  const done=()=>{if(v.odo==null||!edit||v.odo===d.endOdo)v.odo=o;d.endOdo=o;d.note=note;if(!edit){d.status='completed';d.returnedAt=dt(new Date())}d.dirty=true;save();close();draw();fillOdo();toast(`${edit?'수정했습니다.':'반납 완료했습니다.'} 주행거리 ${n(o-d.startOdo)} km`);sync()};
-  if(o-d.startOdo>1000)ask('주행거리 확인',`주행거리가 ${n(o-d.startOdo)} km입니다. 계기판 숫자가 맞습니까?`,'맞습니다',done);else done()}});
- const c=()=>{const o=parseOdo(f.elements.odo.value);$('calc').textContent=o==null?'-':o<d.startOdo?'숫자 확인':n(o-d.startOdo)+' km'};f.elements.odo.oninput=c;c();
+  if(o<s)return toast('도착 계기판은 출발 계기판보다 작을 수 없습니다.','error');
+  if(!lt||!rt)return toast('출발시간과 도착시간을 입력해 주세요.','error');
+  if(lt>=rt)return toast('도착시간은 출발시간보다 늦어야 합니다.','error');
+  if(rt>T)return toast('도착시간이 아직 오지 않은 시간입니다.','error');
+  const b=before(lt),a=after(lt);
+  if(b&&s<b.endOdo)return toast(`바로 앞 운행(${b.user}님)의 도착 계기판 ${n(b.endOdo)} km보다 작습니다.`,'error');
+  if(a&&a.startOdo!=null&&o>a.startOdo)return toast(`다음 운행(${a.user}님)의 출발 계기판 ${n(a.startOdo)} km보다 큽니다.`,'error');
+  const note=g('note'),ck=noCk?checked(f):d.checks;
+  const go=()=>{if(v.odo==null||o>v.odo||(edit&&v.odo===d.endOdo))v.odo=o;Object.assign(d,{startOdo:s,endOdo:o,leftAt:lt,returnedAt:rt,checks:ck,note,status:'completed',dirty:true});save();close();draw();fillOdo();toast(`${edit?'수정했습니다.':'반납 완료했습니다.'} 주행거리 ${n(o-s)} km`);sync()};
+  if(o-s>1000)ask('주행거리 확인',`주행거리가 ${n(o-s)} km입니다. 계기판 숫자가 맞습니까?`,'맞습니다',go);else go()}});
+ const c=()=>{const s=parseOdo(f.elements.so.value),o=parseOdo(f.elements.eo.value),m=(new Date(f.elements.rt.value)-new Date(f.elements.lt.value))/6e4;
+  $('calc').textContent=s==null||o==null?'-':o<s?'숫자 확인':n(o-s)+' km';$('calt').textContent=isNaN(m)?'-':m<=0?'시간 확인':(m>=60?Math.floor(m/60)+'시간 ':'')+(m%60?Math.round(m%60)+'분':'')};
+ ['so','eo','lt','rt'].forEach(k=>f.elements[k].addEventListener('input',c));c();(so==null?f.elements.so:f.elements.eo).focus();
 }
 
 /* ───────── 차량 관리 ───────── */
@@ -447,23 +460,23 @@ function carEdit(id){
   if(v)Object.assign(v,w,{dirty:true});else app.cars.push({id:'v-'+Date.now()+rnd(),maint:false,...w,dirty:true});
   save();draw();fillOdo();toast('차량 정보를 저장했습니다.');cars();sync()}});
  $('cback').onclick=cars;
- if($('cdel'))$('cdel').onclick=()=>app.cars.length<2?toast('차량은 한 대 이상 있어야 합니다.','error'):ask('차량 삭제',`${v.name} (${v.plate})을(를) 목록에서 지울까요?`,'삭제',()=>{app.cars=app.cars.filter(x=>x!==v);if(app.xl)app.dels=[...(app.dels||[]),v.id];save();draw();fillOdo();sync();toast('차량을 삭제했습니다.','info')});
+ if($('cdel'))$('cdel').onclick=()=>app.cars.length<2?toast('차량은 한 대 이상 있어야 합니다.','error'):ask('차량 삭제',`${v.name} (${v.plate})을(를) 목록에서 지울까요?`,'삭제',()=>{app.cars=app.cars.filter(x=>x!==v);if(app.on)app.dels=[...(app.dels||[]),v.id];save();draw();fillOdo();sync();toast('차량을 삭제했습니다.','info')});
 }
 
 /* ───────── 파일 저장 · 복원 · 인쇄 ───────── */
 function down(name,text,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob(Array.isArray(text)?text:[text],{type}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
-const HEAD=['신청번호','신청일시','차종','차량번호','상태','운전자','부서','목적지','운행목적','출발일시','복귀예정','실제반납','출발(km)','도착(km)','주행거리(km)','안전점검','비고'];
-const row=d=>{const v=carOf(d.carId),t=s=>s?s.replace('T',' '):'';return[d.id,t(d.createdAt),v.name,v.plate,NAMES[d.status],d.user,d.dept,d.dest,d.purpose,t(d.start),t(d.end),t(d.returnedAt),d.startOdo??'',d.endOdo??'',dist(d)??'',d.checks.length===CHECKS.length?'완료':'미확인',d.note]};
+const HEAD=['신청번호','신청일시','차종','차량번호','상태','운전자','부서','목적지','운행목적','출발예정','복귀예정','실제출발','실제도착','출발(km)','도착(km)','주행거리(km)','안전점검','비고'];
+const row=d=>{const v=carOf(d.carId),t=s=>s?s.replace('T',' '):'';return[d.id,t(d.createdAt),v.name,v.plate,NAMES[d.status],d.user,d.dept,d.dest,d.purpose,t(d.start),t(d.end),t(d.leftAt),t(d.returnedAt),d.startOdo??'',d.endOdo??'',dist(d)??'',d.checks.length===CHECKS.length?'완료':'미확인',d.note]};
 $('b-csv').onclick=()=>{
  if(!app.list.length)return toast('저장할 배차 내역이 없습니다.','info');
  const t=new Date();app.excel=dt(t).replace('T',' ');save();
  down(`청주공장_차량배차_관리대장_${ymd(t)}_${pad(t.getHours())}${pad(t.getMinutes())}.xlsx`,buildXlsx('','',true).parts,XT);
  drawCars();toast('엑셀 관리대장을 내려받았습니다. 다운로드 폴더를 확인해 주세요.')};
-$('b-save').onclick=()=>{app.backup=dt(new Date()).replace('T',' ');save();down(`청주공장_차량배차_백업_${ymd(new Date())}.json`,JSON.stringify(app,null,1),'application/json');drawCars();toast('백업 파일을 내려받았습니다.')};
-$('b-load').onclick=()=>app.xl?toast('엑셀에 연결된 동안에는 복원할 수 없습니다. 모두가 보는 자료가 바뀌기 때문입니다.','error'):$('file').click();
+$('b-save').onclick=()=>{app.backup=dt(new Date()).replace('T',' ');save();down(`청주공장_차량배차_백업_${ymd(new Date())}.json`,JSON.stringify({...app,code:''},null,1),'application/json');drawCars();toast('백업 파일을 내려받았습니다.')};
+$('b-load').onclick=()=>app.on?toast('함께 쓰는 동안에는 복원할 수 없습니다. 모두가 보는 자료가 바뀌기 때문입니다.','error'):$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o=null;try{o=JSON.parse(await f.text())}catch(x){}
  if(!valid(o))return toast('이 앱에서 만든 백업 파일이 아닙니다.','error');
- ask('백업 복원',`지금 내역 ${app.list.length}건을 지우고 백업 파일의 ${o.list.length}건으로 바꿀까요?`,'복원',()=>{app={...app,...o,xl:false,linked:'',dels:[]};app.list.forEach(d=>{d.checks=Array.isArray(d.checks)?d.checks:[]});save();draw();resetForm();toast('백업 자료로 복원했습니다.')})};
+ ask('백업 복원',`지금 내역 ${app.list.length}건을 지우고 백업 파일의 ${o.list.length}건으로 바꿀까요?`,'복원',()=>{const{code}=app;app={...app,...o,code,on:false,linked:"",dels:[]};app.list.forEach(d=>{d.checks=Array.isArray(d.checks)?d.checks:[]});save();draw();resetForm();toast('백업 자료로 복원했습니다.')})};
 function print(){show('log');drawLog();$('p-now').textContent=new Date().toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'});const t=document.title;document.title=`청주공장_차량운행일지_${$('l-m').value||'전체'}`;setTimeout(()=>{window.print();document.title=t},60)}
 $('b-print').onclick=$('b-print2').onclick=print;
 
@@ -488,23 +501,23 @@ function buildXlsx(m,cv,whole,keep){
  const used=whole?['전체 배차내역','저장자료']:[],names=cs.map(v=>{const b=`${v.name} ${v.plate}`.replace(/[\\\/?*\[\]:']/g,' ').trim().slice(0,27);let k=b,i=2;while(used.includes(k.toLowerCase()))k=b+' '+i++;used.push(k.toLowerCase());return k});
  let total=0;
  const sheets=cs.map(v=>{
-  const l=app.list.filter(d=>d.carId===v.id&&(d.status==='completed'||d.status==='active')&&(!m||d.start.startsWith(m))).sort((a,b)=>a.start<b.start?-1:1);total+=l.length;
+  const l=app.list.filter(d=>d.carId===v.id&&(d.status==='completed'||d.status==='active')&&(!m||S(d).startsWith(m))).sort((a,b)=>S(a)<S(b)?-1:1);total+=l.length;
   const rows=[`<row r="1" ht="30" customHeight="1">${T('A',1,'청주공장 안전운행 통합관리 · 차량 운행일지',1)}</row>`,
    `<row r="2" ht="20" customHeight="1">${T('A',2,`차량: ${v.name} (${v.plate})   ·   조회 월: ${mt}   ·   관리부서: 생산지원팀   ·   출력일: ${ymd(new Date())}`,2)}</row>`,
-   `<row r="4" ht="24" customHeight="1">${['날짜','출발 시각','반납 시각','운전자','부서','목적지','출발(km)','도착(km)','주행(km)','안전점검','비고'].map((h,i)=>T('ABCDEFGHIJK'[i],4,h,3)).join('')}</row>`];
+   `<row r="4" ht="24" customHeight="1">${['날짜','출발시간','도착시간','운전자','부서','목적지','출발(km)','도착(km)','주행(km)','안전점검','비고'].map((h,i)=>T('ABCDEFGHIJK'[i],4,h,3)).join('')}</row>`];
   let r=5,sum=0;
-  for(const d of l){const ser=Math.round(Date.UTC(+d.start.slice(0,4),d.start.slice(5,7)-1,+d.start.slice(8,10))/864e5)+25569,bk=d.returnedAt?(d.returnedAt.slice(0,10)===d.start.slice(0,10)?hm(d.returnedAt):mdhm(d.returnedAt)):'운행중';sum+=dist(d)||0;
-   rows.push(`<row r="${r}" ht="21" customHeight="1">${N('A',r,ser,4)}${T('B',r,hm(d.start),5)}${T('C',r,bk,5)}${T('D',r,d.user,5)}${T('E',r,d.dept,5)}${T('F',r,d.dest,6)}${N('G',r,d.startOdo,7)}${N('H',r,d.endOdo,7)}<c r="I${r}" s="7"${dist(d)==null?' t="str"':''}><f>IF(H${r}="","",H${r}-G${r})</f><v>${dist(d)??''}</v></c>${T('J',r,d.checks.length===CHECKS.length?'완료':'미확인',5)}${T('K',r,[d.purpose,d.note].filter(Boolean).join(' / '),6)}</row>`);r++}
+  for(const d of l){const ser=Math.round(Date.UTC(+S(d).slice(0,4),S(d).slice(5,7)-1,+S(d).slice(8,10))/864e5)+25569,bk=d.returnedAt?(d.returnedAt.slice(0,10)===S(d).slice(0,10)?hm(d.returnedAt):mdhm(d.returnedAt)):'운행중';sum+=dist(d)||0;
+   rows.push(`<row r="${r}" ht="21" customHeight="1">${N('A',r,ser,4)}${T('B',r,hm(S(d)),5)}${T('C',r,bk,5)}${T('D',r,d.user,5)}${T('E',r,d.dept,5)}${T('F',r,d.dest,6)}${N('G',r,d.startOdo,7)}${N('H',r,d.endOdo,7)}<c r="I${r}" s="7"${dist(d)==null?' t="str"':''}><f>IF(H${r}="","",H${r}-G${r})</f><v>${dist(d)??''}</v></c>${T('J',r,d.checks.length===CHECKS.length?'완료':'미확인',5)}${T('K',r,[d.purpose,d.note].filter(Boolean).join(' / '),6)}</row>`);r++}
   if(!l.length){rows.push(`<row r="5" ht="28" customHeight="1">${T('A',5,'해당 월의 운행 기록이 없습니다.',5)}${[...'BCDEFGHIJK'].map(c=>N(c,5,'',5)).join('')}</row>`);r=6}
   rows.push(`<row r="${r}" ht="24" customHeight="1">${T('A',r,`합계 (${l.filter(d=>d.status==='completed').length}건 반납완료)`,8)}${[...'BCDEFGH'].map(c=>N(c,r,'',8)).join('')}<c r="I${r}" s="9"><f>SUM(I5:I${r-1})</f><v>${sum}</v></c>${N('J',r,'',8)}${N('K',r,'',8)}</row>`);
   const mg=['A1:K1','A2:K2',`A${r}:H${r}`];if(!l.length)mg.push('A5:K5');
   return H+`<worksheet xmlns="${NS}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="17"/><cols>${[12,10,12,11,13,20,12,12,11,10,30].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData><mergeCells count="${mg.length}">${mg.map(a=>`<mergeCell ref="${a}"/>`).join('')}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`});
  if(whole){                                      // 맨 앞에 모든 차량의 전체 내역
-  const L='ABCDEFGHIJKLMNOPQ',al=app.list.slice().sort((a,b)=>a.start<b.start?-1:1);
+  const L='ABCDEFGHIJKLMNOPQR',al=app.list.slice().sort((a,b)=>a.start<b.start?-1:1);
   const rows=[`<row r="1" ht="30" customHeight="1">${T('A',1,'청주공장 안전운행 통합관리 · 배차내역',1)}</row>`,`<row r="2" ht="20" customHeight="1">${T('A',2,`관리부서: 생산지원팀   ·   저장 일시: ${dt(new Date()).replace('T',' ')}${keep?'   ·   이 파일은 자동으로 새로 쓰이니 직접 고치지 마세요':''}`,2)}</row>`,`<row r="4" ht="24" customHeight="1">${HEAD.map((h,i)=>T(L[i],4,h,3)).join('')}</row>`,
-   ...al.map((d,k)=>{const q=k+5;return`<row r="${q}" ht="21" customHeight="1">${row(d).map((c,i)=>i>=12&&i<=14?N(L[i],q,c,7):T(L[i],q,c,i===7||i===8||i===16?6:5)).join('')}</row>`})];
+   ...al.map((d,k)=>{const q=k+5;return`<row r="${q}" ht="21" customHeight="1">${row(d).map((c,i)=>i>=13&&i<=15?N(L[i],q,c,7):T(L[i],q,c,i===7||i===8||i===17?6:5)).join('')}</row>`})];
   names.unshift('전체 배차내역');
-  sheets.unshift(H+`<worksheet xmlns="${NS}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView tabSelected="1" workbookViewId="0" showGridLines="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="17"/><cols>${[27,17,11,12,10,11,13,18,20,17,17,17,11,11,13,10,24].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData>${al.length?`<autoFilter ref="A4:Q${al.length+4}"/>`:''}<mergeCells count="2"><mergeCell ref="A1:Q1"/><mergeCell ref="A2:Q2"/></mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`);
+  sheets.unshift(H+`<worksheet xmlns="${NS}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView tabSelected="1" workbookViewId="0" showGridLines="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="17"/><cols>${[27,17,11,12,10,11,13,18,20,17,17,17,17,11,11,13,10,24].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData>${al.length?`<autoFilter ref="A4:R${al.length+4}"/>`:''}<mergeCells count="2"><mergeCell ref="A1:R1"/><mergeCell ref="A2:R2"/></mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`);
  }
  if(keep){                                       // 프로그램이 다시 읽는 자료 (숨긴 시트)
   names.push('저장자료');
@@ -527,169 +540,77 @@ function logXlsx(){
 }
 $('b-xlsx').onclick=logXlsx;
 
-/* ───────── 엑셀 파일을 함께 쓰는 저장소로 사용 ─────────
-   공유 폴더의 엑셀 하나를 모든 컴퓨터가 읽고 씀. 진짜 자료는 숨긴 시트 '저장자료'에 있고, 보이는 시트는 저장할 때마다 새로 만듦 */
-let xh=null,busy=false,again=false,link='',seen='',mark='';
-const TK=['id','carId','user','dept','dest','purpose','start','end','startOdo','endOdo','returnedAt','status','checks','note','createdAt'],CK=['id','name','plate','type','odo','maint'];
-const clean=(o,k)=>{const r={};k.forEach(x=>r[x]=o[x]??(x==='maint'?false:x==='checks'?[]:/Odo$|^odo$|returnedAt/.test(x)?null:''));return r};
+/* ───────── 실시간 저장 (구글 시트) ───────── */
+let busy=false,again=false,link='',seen='',mark='',need='';
+const TK=['id','carId','user','dept','dest','purpose','start','end','startOdo','endOdo','leftAt','returnedAt','status','checks','note','createdAt'],CK=['id','name','plate','type','odo','maint'];
+const clean=(o,k)=>{const r={};k.forEach(x=>r[x]=o[x]??(x==='maint'?false:x==='checks'?[]:/Odo$|^odo$|returnedAt|leftAt/.test(x)?null:''));return r};
 const waiting=()=>app.list.filter(d=>d.dirty).length+app.cars.filter(d=>d.dirty).length+(app.dels||[]).length;
-const xdb=f=>new Promise((ok,no)=>{const q=indexedDB.open('cheongju_car_excel',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onerror=()=>no(q.error);q.onsuccess=()=>{try{const t=q.result.transaction('h','readwrite'),g=f(t.objectStore('h'));t.oncomplete=()=>{q.result.close();ok(g.result)};t.onerror=()=>no(t.error)}catch(e){no(e)}}});
-
-/* 엑셀 읽기: 엑셀에서 저장해 압축된 파일도 읽음 */
-async function unzip(buf){
- const v=new DataView(buf),u=new Uint8Array(buf),out={},de=new TextDecoder();let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('읽을 수 없는 파일');
- let p=v.getUint32(e+16,true);
- for(let i=v.getUint16(e+10,true);i>0;i--){
-  const way=v.getUint16(p+10,true),len=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),at=v.getUint32(p+42,true),name=de.decode(u.subarray(p+46,p+46+nl));
-  const b=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true),raw=u.slice(b,b+len);
-  out[name.replace(/^\//,'')]=async()=>de.decode(way?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer():raw);
-  p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
- return out;
+async function call(url,body){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+ try{const r=await(await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({code:app.code,...body}),signal:c.signal})).json();if(r.need){const e=Error(r.need);e.need=r.need;throw e}if(!r.ok||(!r.same&&!Array.isArray(r.list)))throw 0;return r}finally{clearTimeout(t)}
 }
-async function readBook(file){                    // 이 프로그램의 엑셀이 아니면 null
- const z=await unzip(await file.arrayBuffer()),X=async n=>new DOMParser().parseFromString(await z[n](),'application/xml'),all=(d,t)=>[...d.getElementsByTagNameNS('*',t)];
- if(!z['xl/workbook.xml'])return null;
- const sh=all(await X('xl/workbook.xml'),'sheet').find(x=>x.getAttribute('name')==='저장자료');if(!sh)return null;
- const id=[...sh.attributes].find(a=>a.localName==='id'&&a.name!=='sheetId').value,rel=all(await X('xl/_rels/workbook.xml.rels'),'Relationship').find(x=>x.getAttribute('Id')===id).getAttribute('Target');
- const txt=n=>all(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join(''),ss=z['xl/sharedStrings.xml']?all(await X('xl/sharedStrings.xml'),'si').map(txt):[];
- const b={book:'',rev:0,trips:{},cars:{},gone:[]};
- for(const r of all(await X(rel.startsWith('/')?rel.slice(1):'xl/'+rel),'row')){
-  const[k,rev,raw]=all(r,'c').map(c=>{const t=c.getAttribute('t'),q=all(c,'v')[0];return t==='inlineStr'?txt(c):t==='s'?ss[+q.textContent]:q?q.textContent:''});
-  if(k==='책'){const o=JSON.parse(raw);b.book=o.book;b.gone=o.gone||[];b.rev=+rev}
-  else if(k==='차량'||k==='배차'){const d=JSON.parse(raw);b[k==='차량'?'cars':'trips'][d.id]={rev:+rev,raw,d}}}
- return b.book?b:null;
-}
-function bookParts(b){
- const old=[app.cars,app.list];
- try{app.cars=Object.values(b.cars).map(x=>x.d);app.list=Object.values(b.trips).map(x=>x.d);
-  return buildXlsx('','',true,[['책',b.rev,JSON.stringify({book:b.book,gone:b.gone})],...Object.values(b.cars).map(x=>['차량',x.rev,x.raw]),...Object.values(b.trips).map(x=>['배차',x.rev,x.raw])]).parts}
- finally{[app.cars,app.list]=old}
-}
-async function writeBook(b){
- const blob=new Blob(bookParts(b),{type:XT}),w=await xh.createWritable();try{await w.write(blob);await w.close()}catch(e){try{await w.abort()}catch(z){}throw e}
-}
-function whyNot(d,keep,b){
- if(!b.cars[d.carId])return'삭제된 차량입니다.';
- if(d.status!=='active'&&d.status!=='reserved')return'';
- const now=dt(new Date());
- for(const{d:o}of Object.values(b.trips)){
-  if(o.id===d.id||o.carId!==d.carId||(o.status!=='active'&&o.status!=='reserved'))continue;
-  if(o.status==='active'&&d.status==='active')return o.user+'님이 이미 운행 중입니다.';
-  const end=!keep&&o.status==='active'&&o.end<now?now:o.end;
-  if(d.start<end&&d.end>o.start)return o.user+'님이 같은 시간에 먼저 신청했습니다.'}
- return'';
-}
-function apply(b,ops){                            // 엑셀에서 막 읽은 내용에 이 컴퓨터의 변경을 얹음
- const res=[],put=(all,d)=>all[d.id]={rev:++b.rev,raw:JSON.stringify(d),d};
- for(const op of ops){const d=op.d,car=op.k==='car',all=car?b.cars:b.trips,old=all[d.id];let why='';
-  if(op.del){if(Object.values(b.trips).some(x=>x.d.carId===d.id))why='배차 내역이 있는 차량은 지울 수 없습니다.';else{delete b.cars[d.id];b.gone.push(d.id);b.rev++}}
-  else if(old&&old.raw===JSON.stringify(d));
-  else if(old&&old.rev!==op.rev)why='다른 사람이 먼저 바꾼 내용입니다.';
-  else if(car){if(Object.values(b.cars).some(x=>x.d.id!==d.id&&x.d.plate.replace(/\s/g,'')===d.plate.replace(/\s/g,'')))why='이미 등록된 차량번호입니다.';else put(all,d)}
-  else if(!(why=whyNot(d,op.keep,b))){
-   put(all,d);const v={...b.cars[d.carId].d},km=d.endOdo??d.startOdo,was=old?old.d.endOdo:null;
-   if(d.status!=='cancelled'&&km!=null&&(v.odo==null||km>v.odo||(was!=null&&was===v.odo&&km!==was))){v.odo=km;put(b.cars,v)}}
-  res.push({k:op.k,id:d.id,ok:!why,why})}
- return res;
-}
-const lock=f=>navigator.locks?navigator.locks.request('cheongju_car_excel',f):f();   // 같은 컴퓨터의 여러 창끼리 순서 지킴
 async function sync(){
- if(!app.xl||!xh||link==='ask')return;
+ if(!app.on||framed||link==='ask')return;
  if(busy){again=true;return}
- busy=true;again=false;let changed=false,no=[];
- try{await lock(async()=>{
-  if(await xh.queryPermission({mode:'readwrite'})!=='granted'){link='ask';return}
-  const f=await xh.getFile(),m=f.lastModified+'/'+f.size;
-  if(m===mark&&!waiting()){link='ok';return}
-  const b=await readBook(f);if(!b)throw Error('자료 없음');
-  if(app.linked!==b.book){                        // 처음 연결: 엑셀의 차량을 따르고, 이 컴퓨터에 있던 배차는 엑셀에 올림
-   const P=x=>x.replace(/\s/g,''),need=new Set(app.list.map(d=>d.carId)),C=Object.values(b.cars).map(x=>x.d);
-   app.cars=app.cars.filter(v=>{const s=C.find(x=>P(x.plate)===P(v.plate));if(s&&s.id!==v.id){app.list.forEach(d=>{if(d.carId===v.id)d.carId=s.id});return false}v.rev=null;v.dirty=!b.cars[v.id]&&need.has(v.id);return v.dirty||!!b.cars[v.id]});
-   app.list.forEach(d=>{d.rev=null;d.dirty=d.keep=true});app.dels=[];app.linked=b.book;changed=true}
+ busy=true;again=false;const url=LINK;let changed=false,no=[];
+ try{
+  if(app.linked!==url){                       // 처음 연결: 저장소에 있는 차량을 먼저 따르고, 이 컴퓨터의 내역은 모두 올림
+   const r=await call(url,{});
+   const has=new Set(r.cars.map(x=>x.d.id)),need=new Set(app.list.map(d=>d.carId));
+   app.cars=app.cars.filter(v=>{const same=r.cars.find(x=>x.d.plate.replace(/\s/g,'')===v.plate.replace(/\s/g,''));if(same&&same.d.id!==v.id){app.list.forEach(d=>{if(d.carId===v.id)d.carId=same.d.id});return false}v.rev=null;v.dirty=!has.has(v.id)&&(!r.cars.length||need.has(v.id));return true});
+   app.list.forEach(d=>{d.rev=null;d.dirty=d.keep=true});app.dels=[];app.linked=url;mark='';save();
+  }
   const ops=[...app.cars.filter(v=>v.dirty).map(v=>({k:'car',rev:v.rev??null,d:clean(v,CK)})),...app.list.filter(d=>d.dirty).map(d=>({k:'trip',keep:!!d.keep,rev:d.rev??null,d:clean(d,TK)})),...(app.dels||[]).map(id=>({k:'car',del:true,d:{id}}))];
-  let st=b,res=[];link='ok';mark=m;
-  if(ops.length){
-   const nb={...b,cars:{...b.cars},trips:{...b.trips},gone:[...b.gone]},rs=apply(nb,ops);
-   if(nb.rev===b.rev)res=rs;
-   else try{await writeBook(nb);st=nb;res=rs;mark=''}   // 다음 차례에 다시 읽어, 동시에 쓴 컴퓨터 때문에 빠진 것이 없는지 확인
-   catch(e){if(e&&e.name==='NotAllowedError'&&await xh.queryPermission({mode:'readwrite'})!=='granted')link='ask';else link='busy'}}
-  const R=new Map(res.map(x=>[x.k+x.id,x])),sent=new Map(ops.filter(o=>!o.del).map(o=>[o.k+o.d.id,JSON.stringify(o.d)]));
-  res.filter(x=>!x.ok).forEach(x=>{const o=x.k==='car'?app.cars.find(v=>v.id===x.id):find(x.id);no.push(`${o?(x.k==='car'?o.name:`${o.user}님 ${mdhm(o.start)} ${o.dest}`):'차량 삭제'}: ${x.why}`)});
-  const mix=(k,loc,srv,keys)=>{
-   const L=new Map(loc.map(x=>[x.id,x])),out=[],redo=(l,rev)=>{l.dirty=l.keep=true;l.rev=rev;again=true};
-   for(const x of Object.values(srv)){const l=L.get(x.d.id),a=R.get(k+x.d.id);L.delete(x.d.id);
-    if(!l){if(!(k==='car'&&(app.dels||[]).includes(x.d.id)&&!a))out.push({...x.d,rev:x.rev,dirty:false});continue}
-    out.push(l);
-    if(l.dirty&&!a)continue;
-    if(l.dirty&&a.ok&&sent.get(k+l.id)!==JSON.stringify(clean(l,keys))){l.rev=x.rev;continue}
-    if(!l.dirty&&x.rev<(l.rev??0)){redo(l,x.rev);continue}          // 동시에 쓰다 옛것으로 덮였으면 다시 씀
-    Object.assign(l,x.d,{rev:x.rev,dirty:false,keep:false})}
-   for(const l of L.values()){const a=R.get(k+l.id);
-    if(a&&!a.ok)continue;
-    if(!l.dirty){if(k==='car'&&st.gone.includes(l.id))continue;redo(l,null)}
-    out.push(l)}
-   return out};
-  const was=JSON.stringify([app.cars,app.list]);
-  app.cars=mix('car',app.cars,st.cars,CK);app.list=mix('trip',app.list,st.trips,TK);
-  app.dels=(app.dels||[]).filter(id=>!R.has('car'+id));
-  if(was!==JSON.stringify([app.cars,app.list]))changed=true;
-  if(changed||ops.length)save()});
-  if(link==='ok'){const t=new Date();seen=[t.getHours(),t.getMinutes(),t.getSeconds()].map(pad).join(':')}
- }catch(e){link='bad';mark=''}
+  const r=await call(url,{ops,mark});
+  if(!r.same){
+   changed=true;
+   if(!r.list.length&&!ops.length&&app.list.length){app.list.forEach(d=>{d.rev=null;d.dirty=d.keep=true});app.cars.forEach(v=>{v.rev=null;v.dirty=true});mark='';again=true}   // 시트가 통째로 지워졌으면 이 컴퓨터 자료로 되살림
+   else{
+    const mix=(k,loc,srv,keys)=>{
+     const put=new Map(ops.filter(o=>o.k===k&&!o.del).map(o=>[o.d.id,JSON.stringify(o.d)])),res=new Map(r.res.filter(x=>x.k===k).map(x=>[x.id,x])),L=new Map(loc.map(x=>[x.id,x])),out=[];
+     for(const x of srv){const l=L.get(x.d.id);L.delete(x.d.id);
+      if(k==='car'&&!l&&(app.dels||[]).includes(x.d.id)&&!res.has(x.d.id))continue;
+      if(!l){out.push({...x.d,rev:x.rev,dirty:false});continue}
+      const a=res.get(l.id),moved=l.dirty&&put.get(l.id)!==JSON.stringify(clean(l,keys));   // 보내는 사이에 또 바꿨는지
+      if(moved&&(!a||a.ok))l.rev=a?x.rev:l.rev;else Object.assign(l,x.d,{rev:x.rev,dirty:false,keep:false});out.push(l)}
+     for(const l of L.values()){const a=res.get(l.id);if(l.dirty&&!(a&&!a.ok))out.push(l)}
+     return out};
+    r.res.filter(x=>!x.ok).forEach(x=>{const o=x.k==='car'?app.cars.find(v=>v.id===x.id):find(x.id);no.push(`${o?(x.k==='car'?o.name:`${o.user}님 ${mdhm(o.start)} ${o.dest}`):'차량 삭제'}: ${x.why}`)});
+    app.cars=mix('car',app.cars,r.cars,CK);app.list=mix('trip',app.list,r.list,TK);
+    app.dels=(app.dels||[]).filter(id=>!r.res.some(x=>x.id===id));
+    mark=r.mark;
+   }
+   save();
+  }
+  link='ok';const t=new Date();seen=[t.getHours(),t.getMinutes(),t.getSeconds()].map(pad).join(':');
+ }catch(e){if(e&&e.need){link='ask';need=e.need}else link='bad'}
  busy=false;
  if(changed){const p=$('f-odo').value,v0=$('f-car').value;draw();if(!p||$('f-car').value!==v0)fillOdo()}else drawCars();
- if(no.length){const m='저장되지 않은 내용이 있습니다. '+no.join(' / ');if($('modal').innerHTML)toast(m,'error');else modal('저장되지 않았습니다',`<p>${no.map(esc).join('<br>')}</p><p>지금 화면은 엑셀에 있는 최신 내용입니다. 확인하고 다시 해 주세요.</p><div class="ft"><button class="btn p">확인</button></div>`,{ok:close})}
- if(link==='ask')askBox();
- if(again&&link==='ok')setTimeout(sync,300+Math.random()*1200);
+ if(no.length){const m='저장되지 않은 내용이 있습니다. '+no.join(' / ');if($('modal').innerHTML)toast(m,'error');else modal('저장되지 않았습니다',`<p>${no.map(esc).join('<br>')}</p><p>지금 화면은 모두가 함께 보는 최신 내용입니다. 확인하고 다시 해 주세요.</p><div class="ft"><button class="btn p">확인</button></div>`,{ok:close})}
+ if(link==='ask')codeBox();
+ if(again&&link==='ok')sync();
 }
 let last=0;
-setInterval(()=>{if(app.xl&&xh&&!busy&&Date.now()-last>2900){last=Date.now();sync()}},1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-
-const XF=[{description:'엑셀 파일',accept:{[XT]:['.xlsx']}}];
-/* 막힌 이유를 작은 창에 남겨 둠 (잠깐 떴다 사라지는 안내는 놓치기 쉬움) */
-const REASON={NotAllowedError:'파일 저장이 허용되지 않았습니다. 묻는 창에서 허용을 눌러 주세요. 묻는 창이 나오지 않았다면 회사 보안 설정이 막은 것일 수 있습니다.',SecurityError:'이 화면이 다른 화면 안에 들어 있어 파일을 열 수 없습니다. 새 창으로 열어 주세요.',NoModificationAllowedError:'그 파일을 다른 곳에서 쓰고 있습니다. 엑셀에서 열려 있으면 닫고 다시 해 주세요.',AbortError:'크롬의 안전 검사나 회사 보안 프로그램이 저장을 막았습니다.',NotFoundError:'고른 폴더나 파일을 찾을 수 없습니다. 다른 폴더를 골라 주세요.',InvalidStateError:'파일 상태가 바뀌어 저장하지 못했습니다. 다시 해 주세요.',QuotaExceededError:'저장할 공간이 부족합니다.',LOCKED:'만든 파일을 다시 읽을 수 없습니다. 회사 문서 보안 프로그램이 엑셀을 잠갔을 가능성이 큽니다.',OTHER:'이 프로그램의 관리대장 엑셀이 아닙니다. 이름에 관리대장이 들어간 파일을 골라 주세요.'};
-function xlFail(step,e){const k=typeof e==='string'?e:e&&e.name,code={NotAllowedError:'가1',SecurityError:'가2',NoModificationAllowedError:'가3',AbortError:'가4',NotFoundError:'가5',InvalidStateError:'가6',QuotaExceededError:'가7',LOCKED:'나1',OTHER:'나2'}[k]||'다1';
- close();modal('엑셀을 연결하지 못했습니다',`<p><b>${esc(step)}</b>에서 멈췄습니다.</p><div class="warn">${esc(REASON[k]||'알 수 없는 이유로 막혔습니다.')}</div><p class="note">확인 번호: ${code}${code==='다1'?' · '+esc(String(e&&e.message||e).slice(0,120)):''}</p><p>다른 방법으로 <b>[내려받아 만들기]</b>를 누르면 관리대장이 다운로드 폴더에 생깁니다. 원하는 폴더로 옮긴 뒤 [엑셀 파일 고르기]로 연결해 주세요.</p><div class="ft"><button type="button" class="btn" id="xdown" style="margin-right:auto">내려받아 만들기</button><button type="button" class="btn" data-x>닫기</button><button class="btn p">다시 하기</button></div>`,{wide:true,ok(){close();xlBox()}});
- $('xdown').onclick=()=>{down('청주공장_차량배차_관리대장.xlsx',bookParts(newBook()),XT);close();xlBox();toast('다운로드 폴더에 관리대장을 만들었습니다. 옮긴 뒤 [엑셀 파일 고르기]를 눌러 주세요.')}}
-const canceled=e=>e&&e.name==='AbortError';
-function newBook(){const b={book:'B'+Date.now()+rnd(),rev:1,cars:{},trips:{},gone:[]};app.cars.forEach(v=>{const d=clean(v,CK);b.cars[d.id]={rev:1,raw:JSON.stringify(d),d}});return b}
-async function isZip(f){const u=new Uint8Array(await f.slice(0,2).arrayBuffer());return u[0]===80&&u[1]===75}
-async function useFile(h){xh=h;app.xl=true;link='';mark='';save();try{await xdb(o=>o.put(h,'f'))}catch(e){}close();await sync();if(link==='ok')toast(`"${h.name}" 파일과 연결했습니다.`);else if(link==='bad')toast('엑셀 파일을 읽지 못했습니다.','error')}
-async function pickOld(){
- let h;try{[h]=await showOpenFilePicker({types:XF})}catch(e){return canceled(e)?0:xlFail('파일 고르기',e)}
- let f;try{f=await h.getFile();if(!f.size)return xlFail('파일 읽기','OTHER');if(!await isZip(f))return xlFail('파일 읽기','LOCKED');if(!await readBook(f))return xlFail('파일 읽기','OTHER')}catch(e){return xlFail('파일 읽기',e)}
- try{if(await h.requestPermission({mode:'readwrite'})!=='granted')return xlFail('저장 허용','NotAllowedError')}catch(e){return xlFail('저장 허용',e)}
- useFile(h);
-}
-async function pickNew(){
- let h;try{h=await showSaveFilePicker({suggestedName:'청주공장_차량배차_관리대장.xlsx',types:XF})}catch(e){return canceled(e)?0:xlFail('저장할 곳 고르기',e)}
- try{const f=await h.getFile();let b=null;if(f.size)try{b=await readBook(f)}catch(e){}if(b){close();return ask('이미 있는 관리대장입니다','고른 파일은 이미 쓰고 있는 관리대장입니다. 새로 만들지 않고 이 파일에 연결할까요?','연결',()=>useFile(h))}}catch(e){}
- const old=xh;xh=h;
- try{await writeBook(newBook())}catch(e){xh=old;return xlFail('엑셀 파일 쓰기',e)}
- try{const f=await h.getFile();if(!await isZip(f)||!await readBook(f)){xh=old;return xlFail('만든 파일 확인','LOCKED')}}catch(e){xh=old;return xlFail('만든 파일 확인',e)}
- useFile(h);
-}
-const NOWAY='<p>이 인터넷 창에서는 엑셀 연결을 쓸 수 없습니다. 컴퓨터의 크롬이나 엣지에서 열어 주세요.</p>';
-function askBox(){if($('modal').innerHTML)return;modal('엑셀 연결',`<p><b>${esc(xh.name)}</b> 파일을 다시 연결합니다. 아래 단추를 누르고, 묻는 창이 나오면 허용해 주세요.</p><div class="ft"><button type="button" class="btn" data-x>나중에</button><button class="btn p" autofocus>연결하기</button></div>`,{async ok(){let p='';try{p=await xh.requestPermission({mode:'readwrite'})}catch(e){}if(p!=='granted')return toast('허용해야 엑셀에 저장됩니다.','error');link='';mark='';close();await sync();if(link==='ok')toast('엑셀과 연결했습니다.')}})}
+setInterval(()=>{if(app.on&&!busy&&Date.now()-last>(document.hidden?60000:7000)-50){last=Date.now();sync()}},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',()=>sync());
 const PAGE='https://chosh3844-art.github.io/cheongju-car/safe/',framed=(()=>{try{return self!==top}catch(e){return true}})();
-function frameBox(){modal('새 창으로 열어 주세요',`<p>지금은 <b>다른 화면 안의 미리보기</b>라서 엑셀을 연결할 수 없습니다. 아래 단추를 누르면 새 창으로 열립니다.</p><a class="btn p wide" style="display:grid;place-items:center;text-decoration:none" href="${PAGE}" target="_blank" rel="noopener">새 창으로 열기</a><p class="note">열리지 않으면 이 주소를 인터넷 주소 칸에 붙여 넣으세요.</p><input class="in" readonly value="${PAGE}" onclick="this.select()"><div class="ft"><button type="button" class="btn" data-x>닫기</button></div>`,{wide:true})}
-function xlBox(){
- if(framed)return frameBox();
- if(!window.showOpenFilePicker)return modal('엑셀 연결',NOWAY+'<div class="ft"><button class="btn p">확인</button></div>',{ok:close});
- if(app.xl&&xh&&link==='ask')return askBox();
- const on=app.xl&&xh;
- modal('엑셀 연결',`<p>${on?`지금 <b>${esc(xh.name)}</b> 파일에 저장하고 있습니다.`:'배차 내역을 저장할 엑셀 파일을 골라 주세요. 모든 컴퓨터가 <b>같은 파일</b>을 고르면 내역을 함께 봅니다.'}</p><button type="button" class="btn p wide" id="xold">${on?'다른 엑셀 파일로 바꾸기':'엑셀 파일 고르기'}</button><ul style="margin:0;padding-left:20px"><li>엑셀에서 그 파일을 열어 둔 동안에는 저장이 미뤄집니다. 보고 나면 닫아 주세요.</li><li>엑셀에서 직접 고친 내용은 반영되지 않고 없어집니다. 수정은 이 화면에서 해 주세요.</li></ul><div class="ft">${on?'<button type="button" class="btn r" id="xoff" style="margin-right:auto">연결 끊기</button>':'<button type="button" class="btn" id="xnew" style="margin-right:auto">새 엑셀 만들기</button>'}<button type="button" class="btn" data-x>${on?'닫기':'나중에'}</button></div>`,{wide:true});
- $('xold').onclick=pickOld;if($('xnew'))$('xnew').onclick=pickNew;
- if($('xoff'))$('xoff').onclick=async()=>{xh=null;app.xl=false;link='';save();try{await xdb(o=>o.delete('f'))}catch(e){}close();drawCars();toast('엑셀 연결을 끊었습니다. 이 컴퓨터에만 저장됩니다.','info')};
+function frameBox(){modal('새 창으로 열어 주세요',`<p>지금은 <b>다른 화면 안의 미리보기</b>라서 배차 내역을 불러올 수 없습니다. 아래 단추를 누르면 새 창으로 열립니다.</p><a class="btn p wide" style="display:grid;place-items:center;text-decoration:none" href="${PAGE}" target="_blank" rel="noopener">새 창으로 열기</a><p class="note">열리지 않으면 이 주소를 인터넷 주소 칸에 붙여 넣으세요.</p><input class="in" readonly value="${PAGE}" onclick="this.select()"><div class="ft"><button type="button" class="btn" data-x>닫기</button></div>`,{wide:true})}
+
+/* 접속 비밀번호: 처음에는 관리부서가 정하고, 직원은 컴퓨터마다 한 번만 넣음 */
+function codeBox(){
+ if($('modal').innerHTML)return;const first=need==='set',wait=need==='wait';
+ const f=modal(first?'접속 비밀번호 정하기':'접속 비밀번호',`<p>${wait?'틀린 비밀번호가 너무 많이 들어왔습니다. 10분 뒤에 다시 해 주세요.':first?'직원들이 함께 쓸 비밀번호를 정해 주세요. 네 글자 이상이면 됩니다. <b>정한 비밀번호는 생산지원팀이 직원에게만 알려 주세요.</b>':'생산지원팀에서 받은 접속 비밀번호를 넣어 주세요. 이 컴퓨터에서는 한 번만 넣으면 됩니다.'}</p><label class="f">접속 비밀번호<input class="in" name="c1" type="password" autocomplete="off" maxlength="40"></label>${first?'<label class="f">한 번 더<input class="in" name="c2" type="password" autocomplete="off" maxlength="40"></label><p class="note">은행이나 메일에서 쓰는 비밀번호는 쓰지 마세요.</p>':''}<div class="ft"><button type="button" class="btn" data-x>나중에</button><button class="btn p">${first?'정하기':'접속'}</button></div>`,{async ok(){
+  const v=f.elements.c1.value.trim(),b=f.querySelector('.btn.p');
+  if(v.length<4)return toast('네 글자 이상 넣어 주세요.','error');
+  if(first&&v!==f.elements.c2.value.trim())return toast('두 칸의 비밀번호가 서로 다릅니다.','error');
+  b.disabled=true;b.textContent='확인하는 중…';
+  try{await call(LINK,first?{setCode:v}:{code:v})}catch(e){b.disabled=false;b.textContent=first?'정하기':'접속';if(first&&e.need==='code'){need='code';close();codeBox();return toast('다른 사람이 먼저 정했습니다. 그 비밀번호를 넣어 주세요.','error')}return toast(e.need==='wait'?'10분 뒤에 다시 해 주세요.':e.need?'비밀번호가 맞지 않습니다.':'인터넷 연결을 확인해 주세요.','error')}
+  app.code=v;link='';mark='';save();close();await sync();if(link==='ok')toast('연결했습니다. 이제 모두가 같은 내역을 봅니다.')}});
 }
-$('b-xl').onclick=xlBox;
-async function startXl(){
- try{xh=await xdb(o=>o.get('f'))||null}catch(e){}
- if(app.xl&&xh){try{link=await xh.queryPermission({mode:'readwrite'})==='granted'?'':'ask'}catch(e){xh=null}}
- if(app.xl&&xh){if(link==='ask'){drawCars();askBox()}else sync()}
- else{app.xl=false;drawCars();if(framed)frameBox()}
-}
+$('b-xl').onclick=()=>{
+ if(framed)return frameBox();if(!LINK)return toast('아직 저장소가 연결되지 않았습니다.','error');if(link==='ask')return codeBox();
+ const w=waiting();modal('함께 쓰는 저장소',`<p>${link==='ok'?`<b>연결되어 있습니다.</b> 모든 직원이 같은 배차 내역을 봅니다. (마지막 확인 ${seen})`:'지금은 연결되지 않았습니다. 인터넷 연결을 확인해 주세요.'}</p>${w?`<p>저장을 기다리는 내역: <b>${w}건</b></p>`:''}<p class="note">엑셀이 필요하면 [엑셀용 저장]을 누르세요. 모든 직원이 등록한 내역이 들어 있습니다.</p><div class="ft"><button type="button" class="btn" data-x>닫기</button><button class="btn p">지금 새로 확인</button></div>`,{ok(){close();mark='';sync()}})};
+function startXl(){app.on=!!LINK;if(framed)frameBox();else sync()}
 
 /* ───────── 누르기 · 시작 ───────── */
 document.addEventListener('click',e=>{
