@@ -559,12 +559,14 @@ async function readBook(file){                    // 이 프로그램의 엑셀�
   else if(k==='차량'||k==='배차'){const d=JSON.parse(raw);b[k==='차량'?'cars':'trips'][d.id]={rev:+rev,raw,d}}}
  return b.book?b:null;
 }
-async function writeBook(b){
- const old=[app.cars,app.list];let parts;
+function bookParts(b){
+ const old=[app.cars,app.list];
  try{app.cars=Object.values(b.cars).map(x=>x.d);app.list=Object.values(b.trips).map(x=>x.d);
-  parts=buildXlsx('','',true,[['책',b.rev,JSON.stringify({book:b.book,gone:b.gone})],...Object.values(b.cars).map(x=>['차량',x.rev,x.raw]),...Object.values(b.trips).map(x=>['배차',x.rev,x.raw])]).parts}
+  return buildXlsx('','',true,[['책',b.rev,JSON.stringify({book:b.book,gone:b.gone})],...Object.values(b.cars).map(x=>['차량',x.rev,x.raw]),...Object.values(b.trips).map(x=>['배차',x.rev,x.raw])]).parts}
  finally{[app.cars,app.list]=old}
- const w=await xh.createWritable();try{await w.write(new Blob(parts,{type:XT}));await w.close()}catch(e){try{await w.abort()}catch(z){}throw e}
+}
+async function writeBook(b){
+ const blob=new Blob(bookParts(b),{type:XT}),w=await xh.createWritable();try{await w.write(blob);await w.close()}catch(e){try{await w.abort()}catch(z){}throw e}
 }
 function whyNot(d,keep,b){
  if(!b.cars[d.carId])return'삭제된 차량입니다.';
@@ -644,18 +646,28 @@ let last=0;
 setInterval(()=>{if(app.xl&&xh&&!busy&&Date.now()-last>2900){last=Date.now();sync()}},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 
-const XF=[{description:'엑셀 파일',accept:{[XT]:['.xlsx']}}],pickErr=e=>{if(!e||e.name!=='AbortError')toast('파일을 열지 못했습니다. 이 화면을 대시보드 안이 아닌 새 창으로 열어 주세요.','error')};
+const XF=[{description:'엑셀 파일',accept:{[XT]:['.xlsx']}}];
+/* 막힌 이유를 작은 창에 남겨 둠 (잠깐 떴다 사라지는 안내는 놓치기 쉬움) */
+const REASON={NotAllowedError:'파일 저장이 허용되지 않았습니다. 묻는 창에서 허용을 눌러 주세요. 묻는 창이 나오지 않았다면 회사 보안 설정이 막은 것일 수 있습니다.',SecurityError:'이 화면이 다른 화면 안에 들어 있어 파일을 열 수 없습니다. 새 창으로 열어 주세요.',NoModificationAllowedError:'그 파일을 다른 곳에서 쓰고 있습니다. 엑셀에서 열려 있으면 닫고 다시 해 주세요.',AbortError:'크롬의 안전 검사나 회사 보안 프로그램이 저장을 막았습니다.',NotFoundError:'고른 폴더나 파일을 찾을 수 없습니다. 다른 폴더를 골라 주세요.',InvalidStateError:'파일 상태가 바뀌어 저장하지 못했습니다. 다시 해 주세요.',QuotaExceededError:'저장할 공간이 부족합니다.',LOCKED:'만든 파일을 다시 읽을 수 없습니다. 회사 문서 보안 프로그램이 엑셀을 잠갔을 가능성이 큽니다.',OTHER:'이 프로그램의 관리대장 엑셀이 아닙니다. 이름에 관리대장이 들어간 파일을 골라 주세요.'};
+function xlFail(step,e){const k=typeof e==='string'?e:e&&e.name,code={NotAllowedError:'가1',SecurityError:'가2',NoModificationAllowedError:'가3',AbortError:'가4',NotFoundError:'가5',InvalidStateError:'가6',QuotaExceededError:'가7',LOCKED:'나1',OTHER:'나2'}[k]||'다1';
+ close();modal('엑셀을 연결하지 못했습니다',`<p><b>${esc(step)}</b>에서 멈췄습니다.</p><div class="warn">${esc(REASON[k]||'알 수 없는 이유로 막혔습니다.')}</div><p class="note">확인 번호: ${code}${code==='다1'?' · '+esc(String(e&&e.message||e).slice(0,120)):''}</p><p>다른 방법으로 <b>[내려받아 만들기]</b>를 누르면 관리대장이 다운로드 폴더에 생깁니다. 원하는 폴더로 옮긴 뒤 [엑셀 파일 고르기]로 연결해 주세요.</p><div class="ft"><button type="button" class="btn" id="xdown" style="margin-right:auto">내려받아 만들기</button><button type="button" class="btn" data-x>닫기</button><button class="btn p">다시 하기</button></div>`,{wide:true,ok(){close();xlBox()}});
+ $('xdown').onclick=()=>{down('청주공장_차량배차_관리대장.xlsx',bookParts(newBook()),XT);close();xlBox();toast('다운로드 폴더에 관리대장을 만들었습니다. 옮긴 뒤 [엑셀 파일 고르기]를 눌러 주세요.')}}
+const canceled=e=>e&&e.name==='AbortError';
+function newBook(){const b={book:'B'+Date.now()+rnd(),rev:1,cars:{},trips:{},gone:[]};app.cars.forEach(v=>{const d=clean(v,CK);b.cars[d.id]={rev:1,raw:JSON.stringify(d),d}});return b}
+async function isZip(f){const u=new Uint8Array(await f.slice(0,2).arrayBuffer());return u[0]===80&&u[1]===75}
 async function useFile(h){xh=h;app.xl=true;link='';mark='';save();try{await xdb(o=>o.put(h,'f'))}catch(e){}close();await sync();if(link==='ok')toast(`"${h.name}" 파일과 연결했습니다.`);else if(link==='bad')toast('엑셀 파일을 읽지 못했습니다.','error')}
 async function pickOld(){
- let h;try{[h]=await showOpenFilePicker({types:XF})}catch(e){return pickErr(e)}
- try{if(!await readBook(await h.getFile()))throw 0}catch(e){return toast('차량배차 관리대장 엑셀이 아닙니다. 다른 파일을 골라 주세요.','error')}
- if(await h.requestPermission({mode:'readwrite'})!=='granted')return toast('파일을 저장할 수 있게 허용해 주세요.','error');
+ let h;try{[h]=await showOpenFilePicker({types:XF})}catch(e){return canceled(e)?0:xlFail('파일 고르기',e)}
+ let f;try{f=await h.getFile();if(!f.size)return xlFail('파일 읽기','OTHER');if(!await isZip(f))return xlFail('파일 읽기','LOCKED');if(!await readBook(f))return xlFail('파일 읽기','OTHER')}catch(e){return xlFail('파일 읽기',e)}
+ try{if(await h.requestPermission({mode:'readwrite'})!=='granted')return xlFail('저장 허용','NotAllowedError')}catch(e){return xlFail('저장 허용',e)}
  useFile(h);
 }
 async function pickNew(){
- let h;try{h=await showSaveFilePicker({suggestedName:'청주공장_차량배차_관리대장.xlsx',types:XF})}catch(e){return pickErr(e)}
- try{const f=await h.getFile();if(f.size){let b=null;try{b=await readBook(f)}catch(e){}if(b)return toast('이미 쓰고 있는 관리대장입니다. [엑셀 파일 고르기]로 연결해 주세요.','error')}
-  xh=h;const b={book:'B'+Date.now()+rnd(),rev:1,cars:{},trips:{},gone:[]};app.cars.forEach(v=>{const d=clean(v,CK);b.cars[d.id]={rev:1,raw:JSON.stringify(d),d}});await writeBook(b)}catch(e){return toast('엑셀 파일을 만들지 못했습니다.','error')}
+ let h;try{h=await showSaveFilePicker({suggestedName:'청주공장_차량배차_관리대장.xlsx',types:XF})}catch(e){return canceled(e)?0:xlFail('저장할 곳 고르기',e)}
+ try{const f=await h.getFile();let b=null;if(f.size)try{b=await readBook(f)}catch(e){}if(b){close();return ask('이미 있는 관리대장입니다','고른 파일은 이미 쓰고 있는 관리대장입니다. 새로 만들지 않고 이 파일에 연결할까요?','연결',()=>useFile(h))}}catch(e){}
+ const old=xh;xh=h;
+ try{await writeBook(newBook())}catch(e){xh=old;return xlFail('엑셀 파일 쓰기',e)}
+ try{const f=await h.getFile();if(!await isZip(f)||!await readBook(f)){xh=old;return xlFail('만든 파일 확인','LOCKED')}}catch(e){xh=old;return xlFail('만든 파일 확인',e)}
  useFile(h);
 }
 const NOWAY='<p>이 인터넷 창에서는 엑셀 연결을 쓸 수 없습니다. 컴퓨터의 크롬이나 엣지에서 열어 주세요.</p>';
