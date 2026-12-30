@@ -319,9 +319,6 @@ function drawCars(){
   else if(!on.length&&!nx)info='<div class="info g">지금 바로 배차할 수 있습니다.</div>';
   if(nx)info+=`<div class="info y"><b>다음 예약</b> ${mdhm(nx.start)} ~ ${mdhm(nx.end)} · ${esc(nx.user)} (${esc(nx.dest)})</div>`;
   return`<div class="card car"><div class="top"><div class="ic ${e?'e':''}"><svg class="i"><use href="#${e?'zap':'car'}"/></svg></div><div><h3>${esc(v.name)} <small>(${esc(v.plate)})</small></h3><div class="note">${esc(v.type)} · 계기판 <b>${odoTxt(v.odo)}</b></div></div>${tag(k)}</div>${info}<div class="acts"><button class="btn" data-pick="${esc(v.id)}" ${v.maint?'disabled':''}>이 차량으로 신청</button></div></div>`}).join('')||'<div class="card empty">등록된 차량이 없습니다.</div>';
- /* 아직 반납하지 않은 운행과 예약의 신청 부서 (빠른 순서, 같은 부서는 한 번만) */
- const dp=[...new Set(app.list.filter(d=>d.status==='active'||d.status==='reserved').sort((a,b)=>a.start<b.start?-1:1).map(d=>d.dept))];
- $('h-dept').hidden=!dp.length;$('h-dept').textContent='신청: '+dp.slice(0,3).join(', ')+(dp.length>3?` 외 ${dp.length-3}개 부서`:'');$('h-dept').title=dp.join(', ');
  $('s-idle').textContent=c.idle;$('s-active').textContent=c.active;$('s-maint').textContent=c.maint;
  const w=waiting(),B=`마지막 백업: ${app.backup||'없음'}`;
  $('xdot').style.background=!app.on?'#94a3b8':link==='ok'&&!w?'#34d399':link==='bad'?'#f87171':'#fbbf24';
@@ -366,7 +363,7 @@ function setTimes(s,e){$('f-start').value=dt(s);$('f-end').value=dt(e)}
 function resetForm(){
  const s=new Date();s.setMinutes(0,0,0);s.setHours(s.getHours()+1);setTimes(s,new Date(+s+72e5));
  ['f-user','f-dest','f-purpose'].forEach(i=>$(i).value='');$('f-dept').value='';
- chip(-1);checkForm();
+ chip(-1);checkForm();showDept();
 }
 function chip(i){[...$('chips').children].forEach((b,k)=>b.classList.toggle('on',k===i))}
 const rnd=()=>String(Math.floor(Math.random()*9000)+1000);
@@ -380,7 +377,7 @@ $('fm').onsubmit=e=>{
  if(!val('f-dept'))return bad('f-dept','부서를 입력해 주세요.');
  if(!val('f-start')||!val('f-end'))return bad('f-start','출발예정 일시와 복귀예정 일시를 입력해 주세요.');
  if(!val('f-dest'))return bad('f-dest','목적지를 고르거나 입력해 주세요.');
- const v=carOf($('f-car').value);
+ const v=carOf($('f-car').value);app.dept=val('f-dept');
  app.list.push({id:newId(),carId:v.id,user:val('f-user'),dept:val('f-dept'),dest:val('f-dest'),purpose:val('f-purpose'),start:val('f-start'),end:val('f-end'),startOdo:null,endOdo:null,leftAt:null,returnedAt:null,status:'reserved',checks:[],note:'',createdAt:dt(new Date()),dirty:true});
  const ok=save();draw();resetForm();if(ok)toast('배차를 신청했습니다. '+GUIDE);sync();
 };
@@ -600,6 +597,9 @@ $('chips').innerHTML=[...DESTS,'직접입력'].map(x=>`<button type="button">${e
 $('f-dest').oninput=()=>{const i=DESTS.findIndex(x=>$('f-dest').value.startsWith(x));chip(i<0?DESTS.length:i)};
 $('depts').innerHTML=DEPTS.map(x=>`<option value="${esc(x)}">`).join('');
 $('f-car').onchange=checkForm;$('f-start').onchange=$('f-end').onchange=checkForm;
+/* 신청 칸에서 고른 부서를 제목 옆에 바로 표시. 신청한 뒤에는 이 컴퓨터에서 마지막으로 신청한 부서를 보여 줌 */
+function showDept(){const v=$('f-dept').value.trim()||app.dept||'';$('h-dept').hidden=!v;$('h-dept').textContent='신청: '+v}
+$('f-dept').addEventListener('input',()=>{const v=$('f-dept').value.trim();if(!v||DEPTS.includes(v))showDept()});$('f-dept').addEventListener('change',showDept);
 $('b-reset').onclick=resetForm;$('b-cars').onclick=cars;
 $('d-prev').onclick=()=>{day.setDate(day.getDate()-1);drawTL()};$('d-next').onclick=()=>{day.setDate(day.getDate()+1);drawTL()};$('d-today').onclick=()=>{day=new Date();drawTL()};
 $('h-q').oninput=$('h-st').onchange=$('h-car').onchange=drawHist;$('l-m').onchange=$('l-car').onchange=drawLog;
