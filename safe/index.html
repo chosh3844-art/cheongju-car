@@ -231,8 +231,8 @@ const DESTS=['관공서','협력업체','거래처','정비소'];            // 
 const DEPTS=['생산지원팀','생산물류팀','제품팀','양조팀','공무팀','품질환경팀','안전보건팀'];   // 부서 목록
 const CHECKS=['타이어 공기압·마모','브레이크 작동','등화장치 점등','블랙박스 정상','연료 / 전기차 충전 상태'];
 const FIRST_CARS=[                                              // 처음 한 번만 쓰이는 차량 목록. odo:null = 계기판 미입력
- {id:'v-grandeur',name:'그랜저',plate:'엑셀 연결 후 표시',type:'업무용 세단',odo:null,maint:false},
- {id:'v-ioniq',name:'아이오닉',plate:'엑셀 연결 후 표시 ',type:'업무용 전기차',odo:null,maint:false}];
+ {id:'v-grandeur',name:'그랜저',plate:'번호 입력 필요',type:'업무용 세단',odo:null,maint:false},
+ {id:'v-ioniq',name:'아이오닉',plate:'번호 입력 필요 ',type:'업무용 전기차',odo:null,maint:false}];
 const KEY='cheongju_car_dispatch_v1', H0=7, H1=21;
 
 const $=i=>document.getElementById(i), pad=n=>String(n).padStart(2,'0');
@@ -250,7 +250,7 @@ const carOf=id=>app.cars.find(v=>v.id===id)||{name:'삭제된 차량',plate:'-',
 const dist=d=>d.endOdo!=null&&d.startOdo!=null?d.endOdo-d.startOdo:null;
 
 /* ───────── 저장 ───────── */
-let app={cars:FIRST_CARS.map(v=>({...v})),list:[],xl:false,linked:'',dels:[],backup:''},day=new Date(),tab='status',canSave=true;
+let app={cars:FIRST_CARS.map(v=>({...v})),list:[],xl:false,linked:'',dels:[],backup:'',excel:''},day=new Date(),tab='status',canSave=true;
 function valid(o){return o&&Array.isArray(o.cars)&&o.cars.length&&o.cars.every(v=>v&&v.id&&v.name)&&Array.isArray(o.list)&&o.list.every(d=>d&&d.id&&d.carId&&NAMES[d.status]&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(d.start)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(d.end))}
 function load(){
  let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){canSave=false;return}
@@ -332,7 +332,7 @@ function drawCars(){
  $('s-idle').textContent=c.idle;$('s-active').textContent=c.active;$('s-maint').textContent=c.maint;
  const w=waiting(),B=`마지막 백업: ${app.backup||'없음'}`;
  $('xdot').style.background=!app.xl?'#94a3b8':link==='ok'&&!w?'#34d399':link==='bad'?'#f87171':'#fbbf24';
- $('hint').textContent=!canSave&&!app.xl?'저장이 막혀 있습니다. [백업]으로 보관해 주세요.':!app.xl?`엑셀 미연결 · 이 컴퓨터에만 저장 중 · ${B}`:link==='ask'?`위쪽 [엑셀 연결]을 눌러 주세요${w?` · 저장 대기 ${w}건`:''}`:link==='bad'?`엑셀 파일을 읽지 못함 · 이 컴퓨터에 보관 중${w?` (저장 대기 ${w}건)`:''}`:link==='busy'?`엑셀이 열려 있어 저장 대기 ${w}건 · 엑셀을 닫으면 저장됩니다`:w?`엑셀에 저장하는 중… (${w}건)`:link==='ok'?`엑셀에 저장됨 · ${seen} 확인`:'엑셀 파일을 확인하는 중…';
+ $('hint').textContent=!canSave&&!app.xl?'저장이 막혀 있습니다. [백업]으로 보관해 주세요.':!app.xl?`이 컴퓨터에 저장 중 · 마지막 엑셀 저장: ${app.excel||'없음'} · ${B}`:link==='ask'?`위쪽 [엑셀 연결]을 눌러 주세요${w?` · 저장 대기 ${w}건`:''}`:link==='bad'?`엑셀 파일을 읽지 못함 · 이 컴퓨터에 보관 중${w?` (저장 대기 ${w}건)`:''}`:link==='busy'?`엑셀이 열려 있어 저장 대기 ${w}건 · 엑셀을 닫으면 저장됩니다`:w?`엑셀에 저장하는 중… (${w}건)`:link==='ok'?`엑셀에 저장됨 · ${seen} 확인`:'엑셀 파일을 확인하는 중…';
 }
 function drawTL(){
  $('tlday').textContent=day.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
@@ -456,9 +456,9 @@ const HEAD=['신청번호','신청일시','차종','차량번호','상태','운�
 const row=d=>{const v=carOf(d.carId),t=s=>s?s.replace('T',' '):'';return[d.id,t(d.createdAt),v.name,v.plate,NAMES[d.status],d.user,d.dept,d.dest,d.purpose,t(d.start),t(d.end),t(d.returnedAt),d.startOdo??'',d.endOdo??'',dist(d)??'',d.checks.length===CHECKS.length?'완료':'미확인',d.note]};
 $('b-csv').onclick=()=>{
  if(!app.list.length)return toast('저장할 배차 내역이 없습니다.','info');
- const c=x=>{x=String(x);if(/^[=+\-@\t]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
- down(`청주공장_차량배차내역_${ymd(new Date())}.csv`,'\uFEFF'+[HEAD,...app.list.slice().sort((a,b)=>a.start<b.start?-1:1).map(row)].map(r=>r.map(c).join(',')).join('\r\n'),'text/csv;charset=utf-8');
- toast('엑셀에서 열 수 있는 파일로 저장했습니다.')};
+ const t=new Date();app.excel=dt(t).replace('T',' ');save();
+ down(`청주공장_차량배차_관리대장_${ymd(t)}_${pad(t.getHours())}${pad(t.getMinutes())}.xlsx`,buildXlsx('','',true).parts,XT);
+ drawCars();toast('엑셀 관리대장을 내려받았습니다. 다운로드 폴더를 확인해 주세요.')};
 $('b-save').onclick=()=>{app.backup=dt(new Date()).replace('T',' ');save();down(`청주공장_차량배차_백업_${ymd(new Date())}.json`,JSON.stringify(app,null,1),'application/json');drawCars();toast('백업 파일을 내려받았습니다.')};
 $('b-load').onclick=()=>app.xl?toast('엑셀에 연결된 동안에는 복원할 수 없습니다. 모두가 보는 자료가 바뀌기 때문입니다.','error'):$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o=null;try{o=JSON.parse(await f.text())}catch(x){}
@@ -501,7 +501,7 @@ function buildXlsx(m,cv,whole,keep){
   return H+`<worksheet xmlns="${NS}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="17"/><cols>${[12,10,12,11,13,20,12,12,11,10,30].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData><mergeCells count="${mg.length}">${mg.map(a=>`<mergeCell ref="${a}"/>`).join('')}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`});
  if(whole){                                      // 맨 앞에 모든 차량의 전체 내역
   const L='ABCDEFGHIJKLMNOPQ',al=app.list.slice().sort((a,b)=>a.start<b.start?-1:1);
-  const rows=[`<row r="1" ht="30" customHeight="1">${T('A',1,'청주공장 안전운행 통합관리 · 배차내역',1)}</row>`,`<row r="2" ht="20" customHeight="1">${T('A',2,`관리부서: 생산지원팀   ·   자동 저장: ${dt(new Date()).replace('T',' ')}   ·   이 파일은 자동으로 새로 쓰이니 직접 고치지 마세요`,2)}</row>`,`<row r="4" ht="24" customHeight="1">${HEAD.map((h,i)=>T(L[i],4,h,3)).join('')}</row>`,
+  const rows=[`<row r="1" ht="30" customHeight="1">${T('A',1,'청주공장 안전운행 통합관리 · 배차내역',1)}</row>`,`<row r="2" ht="20" customHeight="1">${T('A',2,`관리부서: 생산지원팀   ·   저장 일시: ${dt(new Date()).replace('T',' ')}${keep?'   ·   이 파일은 자동으로 새로 쓰이니 직접 고치지 마세요':''}`,2)}</row>`,`<row r="4" ht="24" customHeight="1">${HEAD.map((h,i)=>T(L[i],4,h,3)).join('')}</row>`,
    ...al.map((d,k)=>{const q=k+5;return`<row r="${q}" ht="21" customHeight="1">${row(d).map((c,i)=>i>=12&&i<=14?N(L[i],q,c,7):T(L[i],q,c,i===7||i===8||i===16?6:5)).join('')}</row>`})];
   names.unshift('전체 배차내역');
   sheets.unshift(H+`<worksheet xmlns="${NS}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView tabSelected="1" workbookViewId="0" showGridLines="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="17"/><cols>${[27,17,11,12,10,11,13,18,20,17,17,17,11,11,13,10,24].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData>${al.length?`<autoFilter ref="A4:Q${al.length+4}"/>`:''}<mergeCells count="2"><mergeCell ref="A1:Q1"/><mergeCell ref="A2:Q2"/></mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`);
@@ -688,7 +688,7 @@ async function startXl(){
  try{xh=await xdb(o=>o.get('f'))||null}catch(e){}
  if(app.xl&&xh){try{link=await xh.queryPermission({mode:'readwrite'})==='granted'?'':'ask'}catch(e){xh=null}}
  if(app.xl&&xh){if(link==='ask'){drawCars();askBox()}else sync()}
- else{app.xl=false;drawCars();if(framed||window.showOpenFilePicker)xlBox()}
+ else{app.xl=false;drawCars();if(framed)frameBox()}
 }
 
 /* ───────── 누르기 · 시작 ───────── */
