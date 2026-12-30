@@ -24,7 +24,8 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:spac
 .logo{width:42px;height:42px;border-radius:12px;background:#2563eb;display:grid;place-items:center;flex:none}
 .logo svg{width:23px;height:23px}
 h1{font-size:19px;line-height:1.3;letter-spacing:-.3px}
-h1 span{font-size:13px;font-weight:600;background:#ffffff1f;border-radius:99px;padding:2px 9px;margin-left:5px;white-space:nowrap}
+h1 .dep{background:#2563eb!important}
+h1 span{display:inline-block;font-size:13px;font-weight:600;background:#ffffff1f;border-radius:99px;padding:2px 9px;margin-left:5px;white-space:nowrap}
 .brand p{font-size:13.5px;color:#bfdbfe}.brand p b{color:#fff;font-weight:600}
 .sum{display:flex;gap:7px}
 .sum span{border-radius:9px;padding:5px 11px;font-size:14px;font-weight:600;background:#ffffff14;white-space:nowrap}
@@ -171,7 +172,7 @@ td small{display:block;color:var(--sub);font-size:13px}
 
 <header><div class="wrap">
  <div class="brand"><div class="logo"><svg class="i"><use href="#car"/></svg></div><div>
-  <h1>청주공장 안전운행 통합관리 <span>관리: 생산지원팀</span></h1>
+  <h1>청주공장 안전운행 통합관리 <span>관리: 생산지원팀</span><span id="h-dept" class="dep" hidden></span></h1>
   <p>안전한 운행이 청주공장의 힘입니다. &nbsp;|&nbsp; <b id="clock"></b></p></div></div>
  <div class="sum"><span><i class="dot" style="background:#34d399"></i>대기<b id="s-idle">0</b></span><span><i class="dot" style="background:#60a5fa"></i>운행중<b id="s-active">0</b></span><span><i class="dot" style="background:#fbbf24"></i>정비<b id="s-maint">0</b></span></div>
  <div class="tools">
@@ -318,6 +319,9 @@ function drawCars(){
   else if(!on.length&&!nx)info='<div class="info g">지금 바로 배차할 수 있습니다.</div>';
   if(nx)info+=`<div class="info y"><b>다음 예약</b> ${mdhm(nx.start)} ~ ${mdhm(nx.end)} · ${esc(nx.user)} (${esc(nx.dest)})</div>`;
   return`<div class="card car"><div class="top"><div class="ic ${e?'e':''}"><svg class="i"><use href="#${e?'zap':'car'}"/></svg></div><div><h3>${esc(v.name)} <small>(${esc(v.plate)})</small></h3><div class="note">${esc(v.type)} · 계기판 <b>${odoTxt(v.odo)}</b></div></div>${tag(k)}</div>${info}<div class="acts"><button class="btn" data-pick="${esc(v.id)}" ${v.maint?'disabled':''}>이 차량으로 신청</button></div></div>`}).join('')||'<div class="card empty">등록된 차량이 없습니다.</div>';
+ /* 아직 반납하지 않은 운행과 예약의 신청 부서 (빠른 순서, 같은 부서는 한 번만) */
+ const dp=[...new Set(app.list.filter(d=>d.status==='active'||d.status==='reserved').sort((a,b)=>a.start<b.start?-1:1).map(d=>d.dept))];
+ $('h-dept').hidden=!dp.length;$('h-dept').textContent='신청: '+dp.slice(0,3).join(', ')+(dp.length>3?` 외 ${dp.length-3}개 부서`:'');$('h-dept').title=dp.join(', ');
  $('s-idle').textContent=c.idle;$('s-active').textContent=c.active;$('s-maint').textContent=c.maint;
  const w=waiting(),B=`마지막 백업: ${app.backup||'없음'}`;
  $('xdot').style.background=!app.on?'#94a3b8':link==='ok'&&!w?'#34d399':link==='bad'?'#f87171':'#fbbf24';
