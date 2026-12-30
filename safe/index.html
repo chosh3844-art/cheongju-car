@@ -190,7 +190,7 @@ td small{display:block;color:var(--sub);font-size:13px}
  <div class="fhead"><div><h2>빠른 배차 신청</h2><p>시간 중복 자동 차단 · 바로 현황 반영</p></div><button type="button" id="b-reset">초기화</button></div>
  <form id="fm" novalidate>
   <div><div class="rowb"><label class="f" for="f-car">차량 선택 <em>*</em></label><button type="button" class="link" id="b-cars">+ 차량 추가·관리</button></div><select id="f-car" class="in" style="font-weight:600"></select></div>
-  <div class="two"><label class="f">신청자(운전자) <em>*</em><input id="f-user" class="in" placeholder="이름" autocomplete="off" maxlength="30"></label><label class="f">부서 <em>*</em><input id="f-dept" class="in" list="depts" placeholder="고르거나 입력" autocomplete="off" maxlength="30"><datalist id="depts"></datalist></label></div>
+  <div class="two"><label class="f">신청자(운전자) <em>*</em><input id="f-user" class="in" placeholder="이름" autocomplete="off" maxlength="30"></label><label class="f">부서 <em>*</em><select id="f-dsel" class="in"></select><input id="f-dept" class="in" placeholder="부서 이름 입력" aria-label="부서 직접 입력" autocomplete="off" maxlength="30" hidden></label></div>
   <div class="two dt"><label class="f"><span>출발예정 일시 <em>*</em></span><input id="f-start" type="datetime-local" class="in" ></label><label class="f"><span>복귀예정 일시 <em>*</em></span><input id="f-end" type="datetime-local" class="in" ></label></div>
   <div class="warn" id="warn" hidden></div>
   <div><label class="f" for="f-dest">목적지 선택 <em>*</em></label><div class="chips" id="chips"></div><input id="f-dest" class="in" placeholder="위에서 고르거나 직접 입력하세요" maxlength="60" autocomplete="off"></div>
@@ -362,8 +362,8 @@ function show(t){tab=t;$('t-status').hidden=t!=='status';$('hist').hidden=t!=='h
 function setTimes(s,e){$('f-start').value=dt(s);$('f-end').value=dt(e)}
 function resetForm(){
  const s=new Date();s.setMinutes(0,0,0);s.setHours(s.getHours()+1);setTimes(s,new Date(+s+72e5));
- ['f-user','f-dest','f-purpose'].forEach(i=>$(i).value='');$('f-dept').value='';
- chip(-1);checkForm();showDept();
+ const L=app.last||{};$('f-user').value=L.user||'';$('f-dest').value=L.dest||'';$('f-purpose').value=L.purpose||'';setDept(L.dept||'');
+ if(L.dest)markDest();else chip(-1);checkForm();showDept();
 }
 function chip(i){[...$('chips').children].forEach((b,k)=>b.classList.toggle('on',k===i))}
 const rnd=()=>String(Math.floor(Math.random()*9000)+1000);
@@ -374,10 +374,10 @@ $('fm').onsubmit=e=>{
  const bad=(id,m)=>{toast(m,'error');$(id).focus()},val=i=>$(i).value.trim(),p=problem();
  if(p)return toast(p,'error');
  if(!val('f-user'))return bad('f-user','신청자(운전자) 이름을 입력해 주세요.');
- if(!val('f-dept'))return bad('f-dept','부서를 입력해 주세요.');
+ if(!val('f-dept'))return bad($('f-dept').hidden?'f-dsel':'f-dept','부서를 입력해 주세요.');
  if(!val('f-start')||!val('f-end'))return bad('f-start','출발예정 일시와 복귀예정 일시를 입력해 주세요.');
  if(!val('f-dest'))return bad('f-dest','목적지를 고르거나 입력해 주세요.');
- const v=carOf($('f-car').value);app.dept=val('f-dept');
+ const v=carOf($('f-car').value);app.dept=val('f-dept');app.last={user:val('f-user'),dept:val('f-dept'),dest:val('f-dest'),purpose:val('f-purpose')};
  app.list.push({id:newId(),carId:v.id,user:val('f-user'),dept:val('f-dept'),dest:val('f-dest'),purpose:val('f-purpose'),start:val('f-start'),end:val('f-end'),startOdo:null,endOdo:null,leftAt:null,returnedAt:null,status:'reserved',checks:[],note:'',createdAt:dt(new Date()),dirty:true});
  const ok=save();draw();resetForm();if(ok)toast('배차를 신청했습니다. '+GUIDE);sync();
 };
@@ -595,13 +595,16 @@ document.addEventListener('click',e=>{
 });
 $('chips').innerHTML=[...DESTS,'직접입력'].map(x=>`<button type="button">${esc(x)}</button>`).join('');
 [...$('chips').children].forEach((b,i)=>b.onclick=()=>{chip(i);$('f-dest').value=DESTS[i]||'';if(!DESTS[i])$('f-dest').focus()});
-$('f-dest').oninput=()=>{const i=DESTS.findIndex(x=>$('f-dest').value.startsWith(x));chip(i<0?DESTS.length:i)};
-$('depts').innerHTML=DEPTS.map(x=>`<option value="${esc(x)}">`).join('');
+function markDest(){const i=DESTS.findIndex(x=>$('f-dest').value.startsWith(x));chip(i<0?DESTS.length:i)}
+$('f-dest').oninput=markDest;
+$('f-dsel').innerHTML='<option value="">부서 선택</option>'+DEPTS.map(x=>`<option>${esc(x)}</option>`).join('')+'<option value="*">직접 입력</option>';
+$('f-dsel').onchange=()=>{const v=$('f-dsel').value,own=v==='*';$('f-dept').hidden=!own;$('f-dept').value=own?'':v;if(own)$('f-dept').focus();showDept()};
 $('f-car').onchange=checkForm;$('f-start').onchange=$('f-end').onchange=checkForm;
 /* 신청 칸에서 고른 부서를 제목 옆에 바로 표시. 신청한 뒤에는 이 컴퓨터에서 마지막으로 신청한 부서를 보여 줌 */
 function showDept(){const v=$('f-dept').value.trim()||app.dept||'';$('h-dept').hidden=!v;$('h-dept').textContent='신청: '+v}
-$('f-dept').addEventListener('input',()=>{const v=$('f-dept').value.trim();if(!v||DEPTS.includes(v))showDept()});$('f-dept').addEventListener('change',showDept);
-$('b-reset').onclick=resetForm;$('b-cars').onclick=cars;
+$('f-dept').addEventListener('change',showDept);
+function setDept(v){const own=!!v&&!DEPTS.includes(v);$('f-dept').value=v;$('f-dept').hidden=!own;$('f-dsel').value=own?'*':v}
+$('b-reset').onclick=()=>{app.last=null;app.dept='';save();resetForm()};   // 초기화: 기억한 내용까지 모두 지움$('b-cars').onclick=cars;
 $('d-prev').onclick=()=>{day.setDate(day.getDate()-1);drawTL()};$('d-next').onclick=()=>{day.setDate(day.getDate()+1);drawTL()};$('d-today').onclick=()=>{day=new Date();drawTL()};
 $('h-q').oninput=$('h-st').onchange=$('h-car').onchange=drawHist;$('l-m').onchange=$('l-car').onchange=drawLog;
 const tick=()=>{$('clock').textContent=new Date().toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})};
