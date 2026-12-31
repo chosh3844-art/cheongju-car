@@ -103,6 +103,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);flex:none;m
 .lane .c:hover{background:#dbeafe}
 .ev{position:absolute;top:7px;bottom:7px;border:0;border-radius:8px;color:#fff;text-align:left;padding:2px 8px;overflow:hidden;font-size:13px;line-height:1.35;white-space:nowrap;z-index:2}
 .ev b,.ev span{display:block;overflow:hidden;text-overflow:ellipsis}
+.sum small{font-size:13px;font-weight:500;opacity:.85;margin-left:7px}.sum .free{background:#065f46}.sum .none{background:#be123c}
 .ev.reserved{background:#2563eb}.ev.active{background:var(--green)}.ev.completed{background:#64748b}.ev.late{background:var(--red)}
 .now{position:absolute;top:0;bottom:0;width:2px;background:#e11d48;z-index:3;pointer-events:none}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
@@ -174,7 +175,7 @@ td small{display:block;color:var(--sub);font-size:13px}
  <div class="brand"><div class="logo"><svg class="i"><use href="#car"/></svg></div><div>
   <h1>청주공장 안전운행 통합관리 <span>관리: 생산지원팀</span><span id="h-dept" class="dep" hidden></span></h1>
   <p>안전한 운행이 청주공장의 힘입니다. &nbsp;|&nbsp; <b id="clock"></b></p></div></div>
- <div class="sum"><span><i class="dot" style="background:#34d399"></i>대기<b id="s-idle">0</b></span><span><i class="dot" style="background:#60a5fa"></i>운행중<b id="s-active">0</b></span><span><i class="dot" style="background:#fbbf24"></i>정비<b id="s-maint">0</b></span></div>
+ <div class="sum"><span id="s-free"></span><span><i class="dot" style="background:#60a5fa"></i>운행중<b id="s-active">0대</b></span><span><i class="dot" style="background:#fbbf24"></i>정비중<b id="s-maint">0대</b></span></div>
  <div class="tools">
   <button id="b-xl"><svg class="i"><use href="#ln"/></svg>실시간 저장<i class="dot" id="xdot" style="margin:0"></i></button>
   <button id="b-print"><svg class="i"><use href="#prn"/></svg>운행일지 인쇄</button>
@@ -241,7 +242,7 @@ const hm=s=>s.slice(11,16), mdhm=s=>`${+s.slice(5,7)}/${+s.slice(8,10)} ${hm(s)}
 const n=x=>Number(x).toLocaleString('ko-KR');
 const odoTxt=x=>x==null?'미입력':n(x)+' km';
 const parseOdo=s=>{s=String(s).replace(/[,\s]/g,'');return /^\d{1,7}$/.test(s)?+s:null};
-const NAMES={idle:'대기',active:'운행중',reserved:'예약',completed:'반납완료',cancelled:'취소',maintenance:'정비중',late:'반납 지연'};
+const NAMES={idle:'배차 가능',active:'운행중',reserved:'예약',completed:'반납완료',cancelled:'취소',maintenance:'정비중',late:'반납 지연'};
 const tag=k=>`<span class="tag ${k}">${NAMES[k]}</span>`;
 /* 출발 처리는 따로 없음: 예약 시간이 되면 운행중으로 봄 */
 const E=d=>d.status==='reserved'&&d.start<=dt(new Date())?'active':d.status,isLate=d=>E(d)==='active'&&d.end<dt(new Date());
@@ -319,7 +320,7 @@ function drawCars(){
   else if(!on.length&&!nx)info='<div class="info g">지금 바로 배차할 수 있습니다.</div>';
   if(nx)info+=`<div class="info y"><b>다음 예약</b> ${mdhm(nx.start)} ~ ${mdhm(nx.end)} · ${esc(nx.user)} (${esc(nx.dest)})</div>`;
   return`<div class="card car"><div class="top"><div class="ic ${e?'e':''}"><svg class="i"><use href="#${e?'zap':'car'}"/></svg></div><div><h3>${esc(v.name)} <small>(${esc(v.plate)})</small></h3><div class="note">${esc(v.type)} · 계기판 <b>${odoTxt(v.odo)}</b></div></div>${tag(k)}</div>${info}<div class="acts"><button class="btn" data-pick="${esc(v.id)}" ${v.maint?'disabled':''}>이 차량으로 신청</button></div></div>`}).join('')||'<div class="card empty">등록된 차량이 없습니다.</div>';
- $('s-idle').textContent=c.idle;$('s-active').textContent=c.active;$('s-maint').textContent=c.maint;
+ $('s-free').className=c.idle?'free':'none';$('s-free').innerHTML=`<i class="dot" style="background:${c.idle?'#34d399':'#fff'}"></i>`+(c.idle?`배차 가능<b>${c.idle}대</b><small>전체 ${app.cars.length}대</small>`:'<b style="margin-left:0">배차 가능 차량 없음</b>');$('s-active').textContent=c.active+'대';$('s-maint').textContent=c.maint+'대';
  const w=waiting(),B=`마지막 백업: ${app.backup||'없음'}`;
  $('xdot').style.background=!app.on?'#94a3b8':link==='ok'&&!w?'#34d399':link==='bad'?'#f87171':'#fbbf24';
  $('hint').textContent=!canSave&&!app.on?'저장이 막혀 있습니다. [백업]으로 보관해 주세요.':!app.on?`이 컴퓨터에 저장 중 · 마지막 엑셀 저장: ${app.excel||'없음'} · ${B}`:link==='ask'?`접속 비밀번호가 필요합니다. 위쪽 [실시간 저장]을 눌러 주세요${w?` · 저장 대기 ${w}건`:''}`:link==='bad'?`인터넷 연결 끊김 · 이 컴퓨터에 보관 중${w?` (저장 대기 ${w}건)`:''}`:w?`저장하는 중… (${w}건)`:link==='ok'?`실시간 저장됨 · ${seen} 확인`:'함께 쓰는 저장소를 확인하는 중…';
@@ -604,7 +605,7 @@ $('f-car').onchange=checkForm;$('f-start').onchange=$('f-end').onchange=checkFor
 function showDept(){const v=$('f-dept').value.trim()||app.dept||'';$('h-dept').hidden=!v;$('h-dept').textContent='신청: '+v}
 $('f-dept').addEventListener('change',showDept);
 function setDept(v){const own=!!v&&!DEPTS.includes(v);$('f-dept').value=v;$('f-dept').hidden=!own;$('f-dsel').value=own?'*':v}
-$('b-reset').onclick=()=>{app.last=null;app.dept='';save();resetForm()};   // 초기화: 기억한 내용까지 모두 지움$('b-cars').onclick=cars;
+$('b-reset').onclick=()=>{app.last=null;app.dept='';save();resetForm()};   /* 초기화: 기억한 내용까지 모두 지움 */$('b-cars').onclick=cars;
 $('d-prev').onclick=()=>{day.setDate(day.getDate()-1);drawTL()};$('d-next').onclick=()=>{day.setDate(day.getDate()+1);drawTL()};$('d-today').onclick=()=>{day=new Date();drawTL()};
 $('h-q').oninput=$('h-st').onchange=$('h-car').onchange=drawHist;$('l-m').onchange=$('l-car').onchange=drawLog;
 const tick=()=>{$('clock').textContent=new Date().toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})};
